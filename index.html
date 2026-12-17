@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlendWeb</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff9e44'/%3E%3Cstop offset='100%25' stop-color='%23d35400'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpolygon points='32,12 50,22 50,42 32,52 14,42 14,22' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpolyline points='14,22 32,32 50,22' fill='none' stroke='%23ffffff' stroke-width='3.2' stroke-linejoin='round'/%3E%3Cline x1='32' y1='32' x2='32' y2='52' stroke='%23ffffff' stroke-width='3.2'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%231d1d1d' stroke='%23ffffff' stroke-width='2.5'/%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Three.js r170 Import Map -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <style>
+        :root {
+            --bg-app: #161616;
+            --bg-panel: #232323;
+            --bg-header: #1f1f1f;
+            --bg-sub: #1b1b1b;
+            --border-ui: #333333;
+            --accent: #4772b3;
+            --accent-warm: #e67e22;
+            --text-main: #e4e4e4;
+            --text-muted: #9a9a9a;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+            font-size: 12px;
+        }
+
+        /* Scrollbars */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-sub); }
+        ::-webkit-scrollbar-thumb { background: #3f3f3f; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #5a5a5a; }
+
+        /* Inputs */
+        input[type="number"], input[type="text"], select {
+            background-color: #2b2b2b;
+            border: 1px solid #3f3f3f;
+            color: #f3f3f3;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 11px;
+            outline: none;
+        }
+        input[type="number"]:focus, input[type="text"]:focus, select:focus {
+            border-color: var(--accent-warm);
+        }
+        input[type="number"] { width: 100%; }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #2c2c2c;
+            height: 5px;
+            border-radius: 3px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: var(--accent-warm);
+            cursor: pointer;
+            border: 1px solid #fff5;
+        }
+
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: 1px solid #454545;
+            width: 26px;
+            height: 19px;
+            border-radius: 4px;
+            background: transparent;
+            cursor: pointer;
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 1px; }
+        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 3px; }
+
+        /* Top Dropdowns */
+        .dropdown:hover .dropdown-menu,
+        .dropdown:focus-within .dropdown-menu { display: block; }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            min-width: 210px;
+            background-color: #252525;
+            border: 1px solid #3d3d3d;
+            border-radius: 6px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.7);
+            z-index: 80;
+            padding: 4px 0;
+        }
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 5px 12px;
+            font-size: 11px;
+            color: #e2e2e2;
+            text-align: left;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+        }
+        .dropdown-item:hover { background-color: var(--accent); color: #fff; }
+        .dropdown-sep { border-top: 1px solid #383838; margin: 3px 0; }
+
+        /* Workspace Tabs */
+        .ws-tab {
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: 500;
+            color: #b5b5b5;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .ws-tab:hover { background-color: #353535; color: #fff; }
+        .ws-tab.active { background-color: var(--accent); color: #fff; }
+
+        /* Toolbar Buttons */
+        .tool-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            color: #b8b8b8;
+            transition: all 0.12s;
+        }
+        .tool-btn:hover { background-color: #383838; color: #fff; }
+        .tool-btn.active { background-color: var(--accent); color: #fff; }
+        .tool-btn.orange-active { background-color: var(--accent-warm); color: #fff; }
+
+        /* Property Rail Tabs */
+        .prop-tab {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            color: #9e9e9e;
+            cursor: pointer;
+        }
+        .prop-tab:hover { background-color: #353535; color: #fff; }
+        .prop-tab.active { background-color: var(--accent); color: #fff; }
+
+        /* Keyframe diamond */
+        .keyframe-diamond {
+            position: absolute;
+            top: 50%;
+            width: 9px;
+            height: 9px;
+            background-color: #f1c40f;
+            border: 1px solid #6d5600;
+            transform: translate(-50%, -50%) rotate(45deg);
+            cursor: pointer;
+            z-index: 15;
+        }
+        .keyframe-diamond:hover { transform: translate(-50%, -50%) rotate(45deg) scale(1.35); background: #fff; }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%) translateY(15px);
+            background: rgba(26, 26, 26, 0.96);
+            border: 1px solid var(--accent-warm);
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s ease;
+            z-index: 150;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.65);
+        }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .axis-x { color: #ff5c5c; font-weight: 700; }
+        .axis-y { color: #67d667; font-weight: 700; }
+        .axis-z { color: #5aa9ff; font-weight: 700; }
+
+        #sculpt-cursor {
+            position: absolute;
+            border: 2px solid rgba(255, 160, 60, 0.9);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            display: none;
+            z-index: 25;
+        }
+
+        /* Floating Overlays: Shift+A, Z Pie, F3 Search */
+        .popup-card {
+            position: fixed;
+            background: #242424;
+            border: 1px solid #444;
+            border-radius: 8px;
+            box-shadow: 0 14px 36px rgba(0,0,0,0.75);
+            z-index: 120;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+    <!-- ==========================================
+         TOP MENU BAR + 10 WORKSPACES + SHADING
+         ========================================== -->
+    <header class="h-9 bg-[#1f1f1f] border-b border-[#323232] flex items-center justify-between px-2 shrink-0 z-50">
+        <!-- Left: Brand + Menus -->
+        <div class="flex items-center space-x-0.5 overflow-x-auto">
+            <div class="flex items-center space-x-1.5 mr-2 pr-2 border-r border-[#343434] shrink-0">
+                <div class="w-5 h-5 rounded bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center shadow p-0.5" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-full h-full">
+                        <polygon points="32,11 51,21.5 51,42.5 32,53 13,42.5 13,21.5" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+                        <polyline points="13,21.5 32,32 51,21.5" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round"/>
+                        <line x1="32" y1="32" x2="32" y2="53" stroke="#ffffff" stroke-width="3.6"/>
+                        <circle cx="32" cy="32" r="5.5" fill="#d35400" stroke="#ffffff" stroke-width="2.6"/>
+                    </svg>
+                </div>
+                <span class="text-[11px] font-bold tracking-wide text-neutral-100">BlendWeb</span>
+            </div>
+
+            <!-- File -->
+            <div class="dropdown relative">
+                <button class="px-2 py-1 text-[11px] hover:bg-[#333] rounded">File</button>
+                <div class="dropdown-menu">
+                    <button class="dropdown-item" data-cmd="newScene"><span>New Scene</span><span class="opacity-50">Ctrl+N</span></button>
+                    <button class="dropdown-item" data-cmd="saveProject"><span>Save (.blendweb)</span><span class="opacity-50">Ctrl+S</span></button>
+                    <button class="dropdown-item" data-cmd="openProject"><span>Open (.blendweb)</span></button>
+                    <div class="dropdown-sep"></div>
+                    <button class="dropdown-item" data-cmd="importOBJ"><span>Import OBJ</span></button>
+                    <button class="dropdown-item" data-cmd="importGLTF"><span>Import GLTF / GLB</span></button>
+                    <button class="dropdown-item" data-cmd="importSTL"><span>Import STL</span></button>
+                    <div class="dropdown-sep"></div>
+                    <button class="dropdown-item" data-cmd="exportOBJ"><span>Export OBJ</span></button>
+                    <button class="dropdown-item" data-cmd="exportSTL"><span>Export STL (ASCII)</span></button>
+                    <button class="dropdown-item" data-cmd="exportGLTF"><span>Export GLTF (.gltf)</span></button>
+                    <button class="dropdown-item" data-cmd="exportGLB"><span>Export GLB (.glb)</span></button>
+                </div>
+            </div>
+
+            <!-- Edit -->
+            <div class="dropdown relative">
+                <button class="px-2 py-1 text-[11px] hover:bg-[#333] rounded">Edit</button>
+                <div class="dropdown-menu">
+                    <button class="dropdown-item" data-cmd="undo"><span>Undo</span><span class="opacity-50">Ctrl+Z</span></button>
+                    <button class="dropdown-item" data-cmd="redo"><span>Redo</span><span class="opacity-50">Ctrl+Y</span></button>
+                    <div class="dropdown-sep"></div>
+                    <button class="dropdown-item" data-cmd="duplicate"><span>Duplicate</span><span class="opacity-50">Shift+D</span></button>
+                    <button class="dropdown-item" data-cmd="delete"><span>Delete</span><span class="opacity-50">X / Del</span></button>
+                    <button class="dropdown-item" data-cmd="frame"><span>Frame Selected</span><span class="opacity-50">F</span></button>
+                    <div class="dropdown-sep"></div>
+                    <button class="dropdown-item" data-cmd="openSearch"><span>Operator Search</span><span class="opacity-50">F3</span></button>
+                    <button class="dropdown-item" data-cmd="openPrefs"><span>Preferences</span><span class="opacity-50">Ctrl+,</span></button>
+                </div>
+            </div>
+
+            <!-- Add -->
+            <div class="dropdown relative">
+                <button class="px-2 py-1 text-[11px] hover:bg-[#333] rounded">Add</button>
+                <div class="dropdown-menu">
+                    <button class="dropdown-item" data-cmd="add_cube"><span>Cube</span></button>
+                    <button class="dropdown-item" data-cmd="add_sphere"><span>UV Sphere</span></button>
+                    <button class="dropdown-item" data-cmd="add_icosahedron"><span>Ico Sphere</span></button>
+                    <button class="dropdown-item" data-cmd="add_cylinder"><span>Cylinder</span></button>
+                    <button class="dropdown-item" data-cmd="add_cone"><span>Cone</span></button>
+                    <button class="dropdown-item" data-cmd="add_torus"><span>Torus</span></button>
+                    <button class="dropdown-item" data-cmd="add_torusknot"><span>Torus Knot</span></button>
+                    <button class="dropdown-item" data-cmd="add_plane"><span>Plane</span></button>
+                    <button class="dropdown-item" data-cmd="add_suzanne"><span>Suzanne (Monkey)</span></button>
+                    <div class="dropdown-sep"></div>
+                    <button class="dropdown-item" data-cmd="add_curve"><span>Bezier Curve</span></button>
+                    <button class="dropdown-item" data-cmd="add_bone"><span>Armature Bone</span></button>
+                    <button class="dropdown-item" data-cmd="add_emitter"><span>Particle Emitter</span></button>
+                    <button class="dropdown-item" data-cmd="add_light_point"><span>Point Light</span></button>
+                    <button class="dropdown-item" data-cmd="add_light_spot"><span>Spot Light</span></button>
+                    <button class="dropdown-item" data-cmd="add_camera"><span>Camera</span></button>
+                </div>
+            </div>
+
+            <!-- Object -->
+            <div class="dropdown relative">
+                <button class="px-2 py-1 text-[11px] hover:bg-[#333] rounded">Object</button>
+                <div class="dropdown-menu">
+                    <button class="dropdown-item" data-cmd="shadeSmooth"><span>Shade Smooth</span></button>
+                    <button class="dropdown-item" data-cmd="shadeFlat"><span>Shade Flat</span></button>
+                    <button class="dropdown-item" data-cmd="centerOrigin"><span>Set Origin to Center</span></button>
+                    <button class="dropdown-item" data-cmd="resetTransform"><span>Clear Transform</span></button>
+                    <button class="dropdown-item" data-cmd="toggleHide"><span>Hide / Unhide</span><span class="opacity-50">H / Alt+H</span></button>
+                </div>
+            </div>
+
+            <!-- Mesh -->
+            <div class="dropdown relative">
+                <button class="px-2 py-1 text-[11px] hover:bg-[#333] rounded">Mesh</button>
+                <div class="dropdown-menu">
+                    <button class="dropdown-item" data-cmd="toggleEdit"><span>Toggle Edit Mode</span><span class="opacity-50">Tab</span></button>
+                    <button class="dropdown-item" data-cmd="meshSubdivide"><span>Subdivide</span></button>
+                    <button class="dropdown-item" data-cmd="meshExtrude"><span>Extrude</span></button>
+                    <button class="dropdown-item" data-cmd="meshInset"><span>Inset</span></button>
+                    <button class="dropdown-item" data-cmd="meshBevel"><span>Bevel / Smooth</span></button>
+                    <button class="dropdown-item" data-cmd="meshLoopCut"><span>Loop Cut / Ring</span></button>
+                    <button class="dropdown-item" data-cmd="meshMerge"><span>Merge / Weld</span></button>
+                    <button class="dropdown-item" data-cmd="meshFlip"><span>Flip Normals</span></button>
+                </div>
+            </div>
+
+            <!-- Curve -->
+            <div class="dropdown relative">
+                <button class="px-2 py-1 text-[11px] hover:bg-[#333] rounded">Curve</button>
+                <div class="dropdown-menu">
+                    <button class="dropdown-item" data-cmd="add_curve"><span>Add Bezier Curve</span></button>
+                    <button class="dropdown-item" data-cmd="curveToMesh"><span>Convert Curve to Tube Mesh</span></button>
+                </div>
+            </div>
+
+            <!-- Light -->
+            <div class="dropdown relative">
+                <button class="px-2 py-1 text-[11px] hover:bg-[#333] rounded">Light</button>
+                <div class="dropdown-menu">
+                    <button class="dropdown-item" data-cmd="preset_studio"><span>Studio Lighting</span></button>
+                    <button class="dropdown-item" data-cmd="preset_sunset"><span>Sunset Lighting</span></button>
+                    <button class="dropdown-item" data-cmd="preset_cyberpunk"><span>Cyberpunk Lighting</span></button>
+                    <button class="dropdown-item" data-cmd="preset_night"><span>Night Lighting</span></button>
+                </div>
+            </div>
+
+            <!-- Render -->
+            <div class="dropdown relative">
+                <button class="px-2 py-1 text-[11px] hover:bg-[#333] rounded">Render</button>
+                <div class="dropdown-menu">
+                    <button class="dropdown-item" data-cmd="openRender"><span>Render Image (PNG)</span><span class="opacity-50">F12</span></button>
+                </div>
+            </div>
+
+            <!-- Window -->
+            <div class="dropdown relative">
+                <button class="px-2 py-1 text-[11px] hover:bg-[#333] rounded">Window</button>
+                <div class="dropdown-menu">
+                    <button class="dropdown-item" data-cmd="toggleT"><span>Toggle Toolbar (T)</span></button>
+                    <button class="dropdown-item" data-cmd="toggleN"><span>Toggle N-Panel (N)</span></button>
+                    <button class="dropdown-item" data-cmd="openPrefs"><span>Preferences (Ctrl+,)</span></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center: 10 Workspaces -->
+        <nav class="hidden xl:flex items-center space-x-0.5 bg-[#171717] p-0.5 rounded border border-[#2f2f2f]">
+            <button class="ws-tab active" data-ws="Layout">Layout</button>
+            <button class="ws-tab" data-ws="Modeling">Modeling</button>
+            <button class="ws-tab" data-ws="Sculpting">Sculpting</button>
+            <button class="ws-tab" data-ws="UV Editing">UV Editing</button>
+            <button class="ws-tab" data-ws="Texture Paint">Texture Paint</button>
+            <button class="ws-tab" data-ws="Shading">Shading</button>
+            <button class="ws-tab" data-ws="Geometry Nodes">Geometry Nodes</button>
+            <button class="ws-tab" data-ws="Animation">Animation</button>
+            <button class="ws-tab" data-ws="Rigging">Rigging</button>
+            <button class="ws-tab" data-ws="Rendering">Rendering</button>
+        </nav>
+
+        <!-- Right: Shading + Preferences -->
+        <div class="flex items-center space-x-1.5 shrink-0">
+            <div class="flex items-center bg-[#2b2b2b] rounded p-0.5 border border-[#3a3a3a]">
+                <button id="shade-wireframe" data-shade="wireframe" class="p-1 rounded hover:bg-[#444] text-neutral-300" title="Wireframe"><i data-lucide="grid-3x3" class="w-3.5 h-3.5"></i></button>
+                <button id="shade-solid" data-shade="solid" class="p-1 rounded hover:bg-[#444] text-neutral-300" title="Solid"><i data-lucide="circle" class="w-3.5 h-3.5"></i></button>
+                <button id="shade-material" data-shade="material" class="p-1 rounded bg-[#4772b3] text-white" title="Material Preview"><i data-lucide="palette" class="w-3.5 h-3.5"></i></button>
+                <button id="shade-rendered" data-shade="rendered" class="p-1 rounded hover:bg-[#444] text-neutral-300" title="Rendered"><i data-lucide="sun" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <button data-cmd="openPrefs" class="p-1 rounded bg-[#2b2b2b] hover:bg-[#3c3c3c] border border-[#3a3a3a]" title="Preferences (Ctrl+,)">
+                <i data-lucide="settings" class="w-3.5 h-3.5 text-orange-400"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hidden File Inputs -->
+    <input type="file" id="file-load-project" accept=".json,.blendultra,.blendweb" class="hidden">
+    <input type="file" id="file-import-obj" accept=".obj" class="hidden">
+    <input type="file" id="file-import-gltf" accept=".gltf,.glb" class="hidden">
+    <input type="file" id="file-import-stl" accept=".stl" class="hidden">
+    <input type="file" id="file-texture-upload" accept="image/*" class="hidden">
+    <input type="file" id="file-prefs-import" accept=".json" class="hidden">
+
+    <!-- ==========================================
+         MAIN WORKSPACE AREA
+         ========================================== -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+        <!-- T-TOOLBAR (LEFT) -->
+        <aside id="t-toolbar" class="w-11 bg-[#232323] border-r border-[#333] flex flex-col items-center py-2 space-y-1 shrink-0 z-30">
+            <button id="tool-select" data-tmode="select" class="tool-btn" title="Select (Q)"><i data-lucide="mouse-pointer-2" class="w-4 h-4"></i></button>
+            <button id="tool-translate" data-tmode="translate" class="tool-btn active" title="Move (G)"><i data-lucide="move" class="w-4 h-4"></i></button>
+            <button id="tool-rotate" data-tmode="rotate" class="tool-btn" title="Rotate (R)"><i data-lucide="rotate-cw" class="w-4 h-4"></i></button>
+            <button id="tool-scale" data-tmode="scale" class="tool-btn" title="Scale (S)"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
+            <div class="w-6 border-t border-[#3a3a3a] my-1"></div>
+            <button id="btn-mode-edit" data-cmd="toggleEdit" class="tool-btn" title="Edit Mode (Tab)"><i data-lucide="pen-tool" class="w-4 h-4"></i></button>
+            <button id="btn-mode-sculpt" data-cmd="toggleSculpt" class="tool-btn" title="Sculpt Mode"><i data-lucide="brush" class="w-4 h-4"></i></button>
+            <button id="btn-mode-rig" data-cmd="add_bone" class="tool-btn" title="Add Bone / Rig"><i data-lucide="bone" class="w-4 h-4"></i></button>
+            <div class="w-6 border-t border-[#3a3a3a] my-1"></div>
+            <button data-cmd="duplicate" class="tool-btn" title="Duplicate (Shift+D)"><i data-lucide="copy" class="w-4 h-4"></i></button>
+            <button data-cmd="delete" class="tool-btn hover:!bg-red-600/80" title="Delete (X / Del)"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            <button id="btn-grid-toggle" data-cmd="toggleGrid" class="tool-btn active" title="Toggle Grid"><i data-lucide="grid" class="w-4 h-4"></i></button>
+            <button data-cmd="openRender" class="tool-btn" title="Render PNG (F12)"><i data-lucide="camera" class="w-4 h-4"></i></button>
+        </aside>
+
+        <!-- CENTER COLUMN: 3D VIEWPORT + CONTEXT SUB-EDITOR (NODE GRAPH / UV / TEXTURE PAINT) -->
+        <div class="flex-1 flex flex-col overflow-hidden relative">
+            <!-- 3D VIEWPORT -->
+            <main id="viewport-container" class="flex-1 relative bg-[#1a1a1a] overflow-hidden">
+                <div id="sculpt-cursor"></div>
+
+                <!-- Top-Left HUD -->
+                <div class="absolute top-2.5 left-2.5 pointer-events-none z-20 flex flex-col space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-neutral-200 bg-black/55 backdrop-blur-sm px-2.5 py-1 rounded border border-white/10">
+                        <span id="mode-pill" class="px-1.5 py-0.5 rounded bg-[#4772b3] text-white text-[10px] font-semibold">OBJECT MODE</span>
+                        <span id="selected-name-hud" class="text-orange-400">Cube_1</span>
+                        <span id="modal-op-hud" class="hidden px-1.5 py-0.5 rounded bg-orange-600 text-white text-[10px] font-mono"></span>
+                    </div>
+
+                    <!-- Edit Mode Bar -->
+                    <div id="edit-hud" class="hidden pointer-events-auto bg-[#232323]/95 border border-orange-500/60 rounded-md px-2 py-1.5 flex flex-wrap items-center gap-1 shadow-xl">
+                        <span class="text-[10px] text-orange-400 font-semibold">Edit:</span>
+                        <button data-subel="vertex" class="subel-btn px-1.5 py-0.5 bg-[#4772b3] text-white rounded text-[10px]">Vert</button>
+                        <button data-subel="edge" class="subel-btn px-1.5 py-0.5 bg-[#333] rounded text-[10px]">Edge</button>
+                        <button data-subel="face" class="subel-btn px-1.5 py-0.5 bg-[#333] rounded text-[10px]">Face</button>
+                        <span class="text-neutral-600">|</span>
+                        <button data-cmd="meshSubdivide" class="px-1.5 py-0.5 bg-[#333] hover:bg-orange-600 rounded text-[10px]">Subdivide</button>
+                        <button data-cmd="meshExtrude" class="px-1.5 py-0.5 bg-[#333] hover:bg-orange-600 rounded text-[10px]">Extrude</button>
+                        <button data-cmd="meshInset" class="px-1.5 py-0.5 bg-[#333] hover:bg-orange-600 rounded text-[10px]">Inset</button>
+                        <button data-cmd="meshBevel" class="px-1.5 py-0.5 bg-[#333] hover:bg-orange-600 rounded text-[10px]">Bevel</button>
+                        <button data-cmd="meshLoopCut" class="px-1.5 py-0.5 bg-[#333] hover:bg-orange-600 rounded text-[10px]">Loop Cut</button>
+                        <button data-cmd="meshMerge" class="px-1.5 py-0.5 bg-[#333] hover:bg-orange-600 rounded text-[10px]">Merge</button>
+                        <button data-cmd="meshFlip" class="px-1.5 py-0.5 bg-[#333] hover:bg-orange-600 rounded text-[10px]">Flip</button>
+                    </div>
+
+                    <!-- Sculpt Mode Bar -->
+                    <div id="sculpt-hud" class="hidden pointer-events-auto bg-[#232323]/95 border border-[#444] rounded-md p-2 flex flex-wrap items-center gap-2.5 shadow-xl">
+                        <div class="flex items-center space-x-1">
+                            <span class="text-[10px] text-neutral-400">Brush:</span>
+                            <select id="sculpt-brush-type" class="text-[11px]">
+                                <option value="draw">Draw / Inflate</option>
+                                <option value="deflate">Deflate</option>
+                                <option value="smooth">Smooth</option>
+                                <option value="flatten">Flatten</option>
+                                <option value="clay">Clay</option>
+                                <option value="crease">Crease</option>
+                                <option value="pinch">Pinch</option>
+                                <option value="grab">Grab</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <span class="text-[10px] text-neutral-400">Radius</span>
+                            <input type="range" id="sculpt-radius" min="0.2" max="2.5" step="0.05" value="0.85" class="w-14">
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <span class="text-[10px] text-neutral-400">Str</span>
+                            <input type="range" id="sculpt-strength" min="0.01" max="0.25" step="0.01" value="0.07" class="w-14">
+                        </div>
+                        <div class="flex items-center space-x-1 text-[10px]">
+                            <label class="flex items-center space-x-0.5 cursor-pointer"><input type="checkbox" id="sym-x" checked class="accent-orange-500"><span>X</span></label>
+                            <label class="flex items-center space-x-0.5 cursor-pointer"><input type="checkbox" id="sym-y" class="accent-orange-500"><span>Y</span></label>
+                            <label class="flex items-center space-x-0.5 cursor-pointer"><input type="checkbox" id="sym-z" class="accent-orange-500"><span>Z</span></label>
+                        </div>
+                        <button data-cmd="sculptRemesh" class="px-2 py-0.5 bg-[#4772b3] hover:bg-[#5885c7] text-white rounded text-[10px]">Dyntopo / Remesh</button>
+                    </div>
+                </div>
+
+                <!-- Top-Right Camera Buttons -->
+                <div class="absolute top-2.5 right-2.5 z-20 flex flex-col space-y-1">
+                    <div class="bg-black/55 backdrop-blur-sm rounded p-1 border border-white/10 flex space-x-1 text-[10px]">
+                        <button data-view="front" class="px-1.5 py-0.5 rounded hover:bg-[#444]" title="Front (1)">1</button>
+                        <button data-view="right" class="px-1.5 py-0.5 rounded hover:bg-[#444]" title="Right (3)">3</button>
+                        <button data-view="top" class="px-1.5 py-0.5 rounded hover:bg-[#444]" title="Top (7)">7</button>
+                        <button data-view="persp" class="px-1.5 py-0.5 rounded hover:bg-[#444]" title="Persp (0)">0</button>
+                        <button id="btn-ortho" data-cmd="toggleOrtho" class="px-1.5 py-0.5 rounded hover:bg-[#444]" title="Ortho/Persp (5)">5</button>
+                    </div>
+                </div>
+
+                <!-- Bottom-Left Axis Legend -->
+                <div class="absolute bottom-2.5 left-2.5 pointer-events-none z-20 flex items-center space-x-2 text-[10px] font-bold bg-black/50 px-2.5 py-1 rounded border border-white/10">
+                    <span class="axis-x">X</span>
+                    <span class="axis-y">Y</span>
+                    <span class="axis-z">Z</span>
+                </div>
+            </main>
+
+            <!-- SUB-EDITOR PANEL (Shader Nodes / Geometry Nodes / UV Editor / Texture Paint) -->
+            <section id="sub-editor" class="hidden h-56 bg-[#1c1c1c] border-t border-[#343434] flex flex-col shrink-0 z-20">
+                <div class="h-7 bg-[#262626] border-b border-[#333] px-2.5 flex items-center justify-between text-[11px]">
+                    <div class="flex items-center space-x-2">
+                        <span id="sub-editor-title" class="font-semibold text-orange-400">Shader Node Editor</span>
+                        <div id="node-add-bar" class="hidden flex items-center space-x-1">
+                            <select id="node-type-select" class="text-[10px]">
+                                <option value="GroupInput">Group Input</option>
+                                <option value="NoiseTexture">Noise Texture</option>
+                                <option value="VoronoiTexture">Voronoi Texture</option>
+                                <option value="WaveTexture">Wave Texture</option>
+                                <option value="Math">Math</option>
+                                <option value="Mix">Mix</option>
+                                <option value="ColorRamp">Color Ramp</option>
+                                <option value="SetPosition">Set Position</option>
+                                <option value="Transform">Transform</option>
+                                <option value="ArrayScatter">Array / Scatter</option>
+                                <option value="PrincipledBSDF">Principled BSDF</option>
+                                <option value="MaterialOutput">Material Output</option>
+                                <option value="GeometryOutput">Geometry Output</option>
+                            </select>
+                            <button id="btn-add-node" class="px-2 py-0.5 bg-[#4772b3] hover:bg-[#5885c7] text-white rounded text-[10px]">+ Node</button>
+                            <button id="btn-eval-nodes" class="px-2 py-0.5 bg-orange-600 hover:bg-orange-500 text-white rounded text-[10px]">Evaluate</button>
+                        </div>
+                        <div id="paint-bar" class="hidden flex items-center space-x-2">
+                            <span class="text-[10px] text-neutral-400">Color</span>
+                            <input type="color" id="paint-color" value="#ff7b00">
+                            <span class="text-[10px] text-neutral-400">Size</span>
+                            <input type="range" id="paint-size" min="4" max="48" value="16" class="w-16">
+                            <button id="btn-apply-paint" class="px-2 py-0.5 bg-orange-600 hover:bg-orange-500 text-white rounded text-[10px]">Apply to Mesh</button>
+                            <button id="btn-clear-paint" class="px-2 py-0.5 bg-[#333] hover:bg-[#444] rounded text-[10px]">Clear</button>
+                        </div>
+                    </div>
+                    <button id="btn-close-subeditor" class="text-neutral-400 hover:text-white text-[10px]">✕ Close</button>
+                </div>
+
+                <!-- Node Canvas Container -->
+                <div id="node-graph-area" class="hidden flex-1 relative overflow-hidden bg-[#161616]">
+                    <svg id="node-wires-svg" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+                    <div id="node-cards-layer" class="absolute inset-0"></div>
+                </div>
+
+                <!-- UV / Texture 2D Canvas Container -->
+                <div id="uv-paint-area" class="hidden flex-1 bg-[#141414] flex items-center justify-center p-2">
+                    <canvas id="uv-paint-canvas" width="256" height="256" class="border border-[#444] bg-[#222] max-h-full aspect-square cursor-crosshair"></canvas>
+                </div>
+            </section>
+        </div>
+
+        <!-- N-PANEL (RIGHT: COLLECTIONS OUTLINER + TABBED INSPECTOR) -->
+        <aside id="n-panel" class="w-72 bg-[#232323] border-l border-[#333] flex flex-col shrink-0 z-30 overflow-hidden">
+            <!-- Collections & Outliner -->
+            <div class="flex flex-col border-b border-[#333] h-[30%] min-h-[115px]">
+                <div class="px-2.5 py-1 bg-[#2a2a2a] border-b border-[#343434] flex items-center justify-between">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-neutral-300 flex items-center space-x-1.5">
+                        <i data-lucide="list-tree" class="w-3 h-3 text-orange-400"></i>
+                        <span>Outliner & Collections</span>
+                    </span>
+                    <button data-cmd="addCollection" class="text-[10px] text-orange-400 hover:underline">+ Col</button>
+                </div>
+                <div id="outliner-list" class="flex-1 overflow-y-auto p-1 space-y-0.5"></div>
+            </div>
+
+            <!-- Vertical Icon Tabs + Content -->
+            <div class="flex-1 flex overflow-hidden">
+                <div class="w-8 bg-[#1e1e1e] border-r border-[#333] flex flex-col items-center py-1.5 space-y-1 shrink-0">
+                    <button class="prop-tab active" data-ptab="transform" title="Item Transform"><i data-lucide="move-3d" class="w-3.5 h-3.5"></i></button>
+                    <button class="prop-tab" data-ptab="modifiers" title="Modifiers"><i data-lucide="wrench" class="w-3.5 h-3.5"></i></button>
+                    <button class="prop-tab" data-ptab="material" title="Material PBR"><i data-lucide="palette" class="w-3.5 h-3.5"></i></button>
+                    <button class="prop-tab" data-ptab="rigging" title="Rigging & Bones"><i data-lucide="bone" class="w-3.5 h-3.5"></i></button>
+                    <button class="prop-tab" data-ptab="physics" title="Physics & Particles"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i></button>
+                    <button class="prop-tab" data-ptab="world" title="World & Render"><i data-lucide="globe" class="w-3.5 h-3.5"></i></button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-2.5 space-y-2.5">
+                    <!-- TRANSFORM -->
+                    <div id="ptab-transform" class="space-y-2.5">
+                        <div class="space-y-1">
+                            <label class="text-[10px] uppercase font-semibold text-neutral-400">Name</label>
+                            <input type="text" id="prop-name">
+                        </div>
+                        <div class="bg-[#1c1c1c] p-2 rounded border border-[#323232] space-y-1.5">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[10px] uppercase font-semibold text-neutral-300">Location</span>
+                                <button data-cmd="addKeyframe" class="text-[10px] text-yellow-400 hover:underline">◆ Key (I)</button>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1">
+                                <div class="flex items-center space-x-1"><span class="axis-x text-[10px]">X</span><input type="number" id="pos-x" step="0.1" class="t-inp"></div>
+                                <div class="flex items-center space-x-1"><span class="axis-y text-[10px]">Y</span><input type="number" id="pos-y" step="0.1" class="t-inp"></div>
+                                <div class="flex items-center space-x-1"><span class="axis-z text-[10px]">Z</span><input type="number" id="pos-z" step="0.1" class="t-inp"></div>
+                            </div>
+                            <span class="text-[10px] uppercase font-semibold text-neutral-300 block pt-1">Rotation (°)</span>
+                            <div class="grid grid-cols-3 gap-1">
+                                <div class="flex items-center space-x-1"><span class="axis-x text-[10px]">X</span><input type="number" id="rot-x" step="5" class="t-inp"></div>
+                                <div class="flex items-center space-x-1"><span class="axis-y text-[10px]">Y</span><input type="number" id="rot-y" step="5" class="t-inp"></div>
+                                <div class="flex items-center space-x-1"><span class="axis-z text-[10px]">Z</span><input type="number" id="rot-z" step="5" class="t-inp"></div>
+                            </div>
+                            <span class="text-[10px] uppercase font-semibold text-neutral-300 block pt-1">Scale</span>
+                            <div class="grid grid-cols-3 gap-1">
+                                <div class="flex items-center space-x-1"><span class="axis-x text-[10px]">X</span><input type="number" id="scl-x" step="0.1" class="t-inp"></div>
+                                <div class="flex items-center space-x-1"><span class="axis-y text-[10px]">Y</span><input type="number" id="scl-y" step="0.1" class="t-inp"></div>
+                                <div class="flex items-center space-x-1"><span class="axis-z text-[10px]">Z</span><input type="number" id="scl-z" step="0.1" class="t-inp"></div>
+                            </div>
+                        </div>
+                        <div class="flex space-x-1.5">
+                            <button data-cmd="resetTransform" class="flex-1 py-1 bg-[#333] hover:bg-[#444] rounded text-[10px]">Clear Transform</button>
+                            <button data-cmd="centerOrigin" class="flex-1 py-1 bg-[#333] hover:bg-[#444] rounded text-[10px]">Center Origin</button>
+                        </div>
+                    </div>
+
+                    <!-- MODIFIERS -->
+                    <div id="ptab-modifiers" class="hidden space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] uppercase font-semibold text-neutral-300">Modifiers</span>
+                            <select id="add-modifier-select" class="text-[10px] w-28">
+                                <option value="">+ Add Mod</option>
+                                <option value="subdiv">Subdivision</option>
+                                <option value="mirror">Mirror (X)</option>
+                                <option value="array">Array (3x)</option>
+                                <option value="wireframe">Wireframe</option>
+                                <option value="displace">Displace</option>
+                                <option value="twist">Twist</option>
+                            </select>
+                        </div>
+                        <div id="modifiers-list" class="space-y-1.5"></div>
+                    </div>
+
+                    <!-- MATERIAL -->
+                    <div id="ptab-material" class="hidden space-y-2">
+                        <div class="bg-[#1c1c1c] p-2 rounded border border-[#323232] space-y-2">
+                            <span class="text-[10px] uppercase font-semibold text-neutral-300 block">Principled BSDF</span>
+                            <div class="flex justify-between items-center"><span class="text-[11px] text-neutral-400">Base Color</span><input type="color" id="mat-color" value="#e67e22" class="m-inp"></div>
+                            <div class="flex justify-between items-center"><span class="text-[11px] text-neutral-400">Emissive</span><input type="color" id="mat-emissive" value="#000000" class="m-inp"></div>
+                            <div>
+                                <div class="flex justify-between text-[10px]"><span class="text-neutral-400">Metalness</span><span id="val-metalness" class="font-mono">0.20</span></div>
+                                <input type="range" id="mat-metalness" min="0" max="1" step="0.01" value="0.2" class="w-full m-inp">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px]"><span class="text-neutral-400">Roughness</span><span id="val-roughness" class="font-mono">0.45</span></div>
+                                <input type="range" id="mat-roughness" min="0" max="1" step="0.01" value="0.45" class="w-full m-inp">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px]"><span class="text-neutral-400">Opacity</span><span id="val-opacity" class="font-mono">1.00</span></div>
+                                <input type="range" id="mat-opacity" min="0.05" max="1" step="0.01" value="1" class="w-full m-inp">
+                            </div>
+                            <div class="grid grid-cols-2 gap-1 pt-1 border-t border-[#2e2e2e] text-[10px]">
+                                <label class="flex items-center space-x-1"><input type="checkbox" id="mat-wireframe" class="m-inp accent-orange-500"><span>Wireframe</span></label>
+                                <label class="flex items-center space-x-1"><input type="checkbox" id="mat-doublesided" class="m-inp accent-orange-500"><span>2-Sided</span></label>
+                            </div>
+                        </div>
+                        <div class="bg-[#1c1c1c] p-2 rounded border border-[#323232] space-y-1.5">
+                            <span class="text-[10px] uppercase font-semibold text-neutral-300 block">Procedural Textures</span>
+                            <div class="grid grid-cols-3 gap-1">
+                                <button data-tex="none" class="tex-btn py-1 bg-[#2f2f2f] hover:bg-[#444] rounded text-[10px]">None</button>
+                                <button data-tex="checker" class="tex-btn py-1 bg-[#2f2f2f] hover:bg-[#444] rounded text-[10px]">Checker</button>
+                                <button data-tex="grid" class="tex-btn py-1 bg-[#2f2f2f] hover:bg-[#444] rounded text-[10px]">UV Grid</button>
+                                <button data-tex="brick" class="tex-btn py-1 bg-[#2f2f2f] hover:bg-[#444] rounded text-[10px]">Brick</button>
+                                <button data-tex="wood" class="tex-btn py-1 bg-[#2f2f2f] hover:bg-[#444] rounded text-[10px]">Wood</button>
+                                <button data-tex="noise" class="tex-btn py-1 bg-[#2f2f2f] hover:bg-[#444] rounded text-[10px]">Noise</button>
+                            </div>
+                            <button data-cmd="uploadTexture" class="w-full py-1 bg-[#363636] hover:bg-[#4772b3] rounded text-[10px] text-white">Upload Image...</button>
+                        </div>
+                    </div>
+
+                    <!-- RIGGING & BONES -->
+                    <div id="ptab-rigging" class="hidden space-y-2">
+                        <div class="bg-[#1c1c1c] p-2 rounded border border-[#323232] space-y-2">
+                            <span class="text-[10px] uppercase font-semibold text-neutral-300 block">Armature & Bones</span>
+                            <button data-cmd="add_bone" class="w-full py-1 bg-[#4772b3] hover:bg-[#5885c7] text-white rounded text-[10px] font-medium">+ Add Bone</button>
+                            <button data-cmd="bindToBone" class="w-full py-1 bg-[#333] hover:bg-[#444] rounded text-[10px]">Parent Selected Mesh to Bone</button>
+                            <div id="bones-list" class="space-y-1 max-h-36 overflow-y-auto"></div>
+                        </div>
+                    </div>
+
+                    <!-- PHYSICS & PARTICLES -->
+                    <div id="ptab-physics" class="hidden space-y-2">
+                        <div class="bg-[#1c1c1c] p-2 rounded border border-[#323232] space-y-2">
+                            <span class="text-[10px] uppercase font-semibold text-neutral-300 block">Particles & Gravity</span>
+                            <button data-cmd="add_emitter" class="w-full py-1 bg-orange-600 hover:bg-orange-500 text-white rounded text-[10px] font-medium">+ Spawn Particle Burst</button>
+                            <label class="flex items-center space-x-1.5 text-[10px] cursor-pointer">
+                                <input type="checkbox" id="phys-gravity" checked class="accent-orange-500">
+                                <span>Gravity & Floor Bounce</span>
+                            </label>
+                            <div>
+                                <div class="flex justify-between text-[10px]"><span class="text-neutral-400">Gravity Scale</span><span id="val-gravity" class="font-mono">-9.8</span></div>
+                                <input type="range" id="phys-gravity-val" min="-20" max="0" step="0.5" value="-9.8" class="w-full">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- WORLD & RENDER -->
+                    <div id="ptab-world" class="hidden space-y-2">
+                        <div class="bg-[#1c1c1c] p-2 rounded border border-[#323232] space-y-2">
+                            <span class="text-[10px] uppercase font-semibold text-neutral-300 block">Lighting Presets</span>
+                            <div class="grid grid-cols-2 gap-1">
+                                <button data-cmd="preset_studio" class="py-1 bg-[#2f2f2f] hover:bg-[#4772b3] rounded text-[10px]">Studio</button>
+                                <button data-cmd="preset_sunset" class="py-1 bg-[#2f2f2f] hover:bg-[#4772b3] rounded text-[10px]">Sunset</button>
+                                <button data-cmd="preset_cyberpunk" class="py-1 bg-[#2f2f2f] hover:bg-[#4772b3] rounded text-[10px]">Cyberpunk</button>
+                                <button data-cmd="preset_night" class="py-1 bg-[#2f2f2f] hover:bg-[#4772b3] rounded text-[10px]">Night</button>
+                            </div>
+                        </div>
+                        <div class="bg-[#1c1c1c] p-2 rounded border border-[#323232] space-y-2">
+                            <span class="text-[10px] uppercase font-semibold text-neutral-300 block">Render Engine</span>
+                            <div>
+                                <div class="flex justify-between text-[10px]"><span class="text-neutral-400">Exposure</span><span id="val-exposure" class="font-mono">1.10</span></div>
+                                <input type="range" id="render-exposure" min="0.2" max="2.5" step="0.05" value="1.1" class="w-full">
+                            </div>
+                            <label class="flex items-center space-x-1.5 text-[10px] cursor-pointer"><input type="checkbox" id="render-shadows" checked class="accent-orange-500"><span>Soft Shadows</span></label>
+                            <button data-cmd="openRender" class="w-full py-1.5 bg-orange-600 hover:bg-orange-500 text-white rounded text-[10px] font-medium">Render Image (F12)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ==========================================
+         BOTTOM ANIMATION SUITE (TIMELINE / DOPE / GRAPH / NLA)
+         ========================================== -->
+    <footer class="h-32 bg-[#232323] border-t border-[#333] flex flex-col shrink-0 z-30">
+        <div class="h-8 bg-[#2a2a2a] border-b border-[#343434] px-2.5 flex items-center justify-between">
+            <div class="flex items-center space-x-1">
+                <button data-btab="timeline" class="btab px-2 py-0.5 rounded bg-[#4772b3] text-white text-[10px] font-medium">Timeline</button>
+                <button data-btab="dopesheet" class="btab px-2 py-0.5 rounded hover:bg-[#383838] text-neutral-300 text-[10px]">Dope Sheet</button>
+                <button data-btab="graph" class="btab px-2 py-0.5 rounded hover:bg-[#383838] text-neutral-300 text-[10px]">Graph Editor</button>
+                <button data-btab="nla" class="btab px-2 py-0.5 rounded hover:bg-[#383838] text-neutral-300 text-[10px]">NLA</button>
+                <div class="w-px h-4 bg-[#444] mx-1"></div>
+                <button data-cmd="addKeyframe" class="px-2 py-0.5 bg-orange-600 hover:bg-orange-500 text-white text-[10px] rounded">◆ Key (I)</button>
+                <label class="flex items-center space-x-1 text-[10px] text-neutral-300 ml-1 cursor-pointer">
+                    <input type="checkbox" id="auto-key" class="accent-red-500">
+                    <span class="text-red-400 font-medium">Auto-Key</span>
+                </label>
+            </div>
+
+            <div class="flex items-center space-x-1">
+                <button data-cmd="rewind" class="p-1 rounded bg-[#363636] hover:bg-[#464646]"><i data-lucide="skip-back" class="w-3 h-3"></i></button>
+                <button data-cmd="togglePlay" class="px-2.5 py-0.5 rounded bg-[#363636] hover:bg-orange-600 text-white flex items-center space-x-1">
+                    <i id="play-icon" data-lucide="play" class="w-3 h-3 fill-current"></i>
+                    <span id="play-text" class="text-[10px]">Play</span>
+                </button>
+                <span id="current-frame-label" class="font-mono text-orange-400 font-bold bg-[#1a1a1a] px-2 py-0.5 rounded border border-[#3a3a3a] text-[10px] min-w-[34px] text-center">0</span>
+                <span class="text-[10px] text-neutral-500">/ 120</span>
+            </div>
+
+            <div class="flex items-center space-x-1.5">
+                <select id="easing-select" class="text-[10px]">
+                    <option value="linear">Linear</option>
+                    <option value="easeIn">Ease In</option>
+                    <option value="easeOut">Ease Out</option>
+                    <option value="easeInOut" selected>Ease In-Out</option>
+                    <option value="bounce">Bounce</option>
+                    <option value="back">Back</option>
+                </select>
+                <select id="fps-select" class="text-[10px]">
+                    <option value="24">24 FPS</option>
+                    <option value="30" selected>30 FPS</option>
+                    <option value="60">60 FPS</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="bottom-timeline" class="flex-1 flex flex-col justify-center px-4 bg-[#1c1c1c]">
+            <div class="flex justify-between text-[9px] text-neutral-500 font-mono mb-1 px-0.5">
+                <span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span><span>110</span><span>120</span>
+            </div>
+            <div class="relative h-7 flex items-center">
+                <div id="keyframe-track" class="absolute inset-x-0 h-5 bg-[#262626] rounded border border-[#343434]"></div>
+                <input type="range" id="timeline-slider" min="0" max="120" step="1" value="0" class="relative z-20 w-full !bg-transparent cursor-pointer">
+            </div>
+        </div>
+
+        <div id="bottom-dopesheet" class="hidden flex-1 overflow-y-auto bg-[#1b1b1b] p-2 space-y-1">
+            <div id="dopesheet-rows" class="space-y-1"></div>
+        </div>
+
+        <div id="bottom-graph" class="hidden flex-1 bg-[#181818] p-1 relative">
+            <canvas id="graph-canvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <div id="bottom-nla" class="hidden flex-1 bg-[#1a1a1a] p-2 overflow-y-auto space-y-1.5">
+            <div class="flex items-center justify-between text-[10px]">
+                <span class="text-neutral-300 font-semibold">Non-Linear Animation Strips</span>
+                <button data-cmd="addNlaStrip" class="px-2 py-0.5 bg-[#4772b3] text-white rounded">+ Add Strip</button>
+            </div>
+            <div id="nla-strips" class="space-y-1"></div>
+        </div>
+    </footer>
+
+    <!-- STATUS BAR -->
+    <div class="h-5 bg-[#181818] border-t border-[#2d2d2d] px-3 flex items-center justify-between text-[10px] text-neutral-400 shrink-0">
+        <div class="flex items-center space-x-3">
+            <span id="status-mode">Mode: Object</span>
+            <span id="status-stats">Verts: 0 | Tris: 0 | Objects: 0</span>
+        </div>
+        <div class="flex items-center space-x-3">
+            <span id="status-fps">FPS: 60</span>
+            <span>Three.js r170 • BlendWeb</span>
+        </div>
+    </div>
+
+    <!-- SHIFT+A ADD POPUP -->
+    <div id="shift-a-menu" class="popup-card hidden w-48 p-1.5">
+        <div class="px-2 py-1 text-[10px] font-semibold uppercase text-orange-400 border-b border-[#363636]">Add at 3D Cursor</div>
+        <button class="dropdown-item" data-cmd="add_cube"><span>Cube</span></button>
+        <button class="dropdown-item" data-cmd="add_sphere"><span>UV Sphere</span></button>
+        <button class="dropdown-item" data-cmd="add_icosahedron"><span>Ico Sphere</span></button>
+        <button class="dropdown-item" data-cmd="add_cylinder"><span>Cylinder</span></button>
+        <button class="dropdown-item" data-cmd="add_torus"><span>Torus</span></button>
+        <button class="dropdown-item" data-cmd="add_curve"><span>Bezier Curve</span></button>
+        <button class="dropdown-item" data-cmd="add_bone"><span>Bone</span></button>
+        <button class="dropdown-item" data-cmd="add_emitter"><span>Particle Emitter</span></button>
+    </div>
+
+    <!-- Z SHADING PIE MENU -->
+    <div id="z-pie-menu" class="popup-card hidden w-44 p-1.5">
+        <div class="px-2 py-1 text-[10px] font-semibold uppercase text-neutral-400 border-b border-[#363636]">Viewport Shading (Z)</div>
+        <button class="dropdown-item" data-shade="wireframe"><span>Wireframe</span></button>
+        <button class="dropdown-item" data-shade="solid"><span>Solid</span></button>
+        <button class="dropdown-item" data-shade="material"><span>Material Preview</span></button>
+        <button class="dropdown-item" data-shade="rendered"><span>Rendered</span></button>
+    </div>
+
+    <!-- F3 OPERATOR SEARCH PALETTE -->
+    <div id="f3-search-modal" class="hidden fixed inset-0 bg-black/60 z-[130] flex items-start justify-center pt-20 p-4">
+        <div class="popup-card w-full max-w-md p-2.5 space-y-2" style="position:static;">
+            <input type="text" id="f3-search-input" placeholder="Search operators (e.g. Subdivide, Cube, Render, Prefs)..." class="w-full !py-1.5 !px-2.5 !text-xs">
+            <div id="f3-results" class="max-h-60 overflow-y-auto space-y-0.5"></div>
+        </div>
+    </div>
+
+    <!-- PREFERENCES MODAL (Ctrl+,) -->
+    <div id="prefs-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-[140] flex items-center justify-center p-4">
+        <div class="bg-[#242424] border border-[#404040] rounded-lg shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[82vh]">
+            <div class="px-4 py-2.5 bg-[#2c2c2c] border-b border-[#3a3a3a] flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-4 h-4 shrink-0" aria-hidden="true">
+                        <rect width="64" height="64" rx="14" fill="#e67e22"/>
+                        <polygon points="32,12 50,22 50,42 32,52 14,42 14,22" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round"/>
+                        <polyline points="14,22 32,32 50,22" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="round"/>
+                        <line x1="32" y1="32" x2="32" y2="52" stroke="#ffffff" stroke-width="3.2"/>
+                        <circle cx="32" cy="32" r="5" fill="#1d1d1d" stroke="#ffffff" stroke-width="2.5"/>
+                    </svg>
+                    <span class="font-semibold text-sm text-white">BlendWeb — Preferences</span>
+                </div>
+                <button data-cmd="closePrefs" class="text-neutral-400 hover:text-white">✕</button>
+            </div>
+            <div class="flex flex-1 overflow-hidden">
+                <div class="w-36 bg-[#1e1e1e] border-r border-[#333] p-2 space-y-1 text-[11px]">
+                    <button data-pref="themes" class="pref-tab w-full text-left px-2 py-1.5 rounded bg-[#4772b3] text-white">Themes</button>
+                    <button data-pref="keymap" class="pref-tab w-full text-left px-2 py-1.5 rounded hover:bg-[#333]">Keymap</button>
+                    <button data-pref="system" class="pref-tab w-full text-left px-2 py-1.5 rounded hover:bg-[#333]">System</button>
+                </div>
+                <div class="flex-1 p-4 overflow-y-auto space-y-3">
+                    <div id="pref-panel-themes" class="space-y-3">
+                        <div class="text-xs font-semibold text-neutral-200">Interface Theme</div>
+                        <select id="pref-theme-select" class="w-full !py-1.5">
+                            <option value="dark">Blender Dark (Default)</option>
+                            <option value="light">Blender Light</option>
+                            <option value="midnight">Midnight Blue</option>
+                            <option value="classic27">Classic 2.7x</option>
+                            <option value="cyberpunk">Cyberpunk Neon</option>
+                        </select>
+                        <div>
+                            <div class="flex justify-between text-[11px]"><span>UI Font Scale</span><span id="pref-scale-val">100%</span></div>
+                            <input type="range" id="pref-scale" min="85" max="125" value="100" class="w-full">
+                        </div>
+                    </div>
+                    <div id="pref-panel-keymap" class="hidden space-y-2">
+                        <input type="text" id="keymap-filter" placeholder="Filter keybinds..." class="w-full !py-1">
+                        <div id="keymap-list" class="space-y-1 max-h-60 overflow-y-auto"></div>
+                    </div>
+                    <div id="pref-panel-system" class="hidden space-y-2.5 text-xs">
+                        <div class="font-semibold text-neutral-200">Preferences Export / Import</div>
+                        <div class="flex space-x-2">
+                            <button data-cmd="exportPrefs" class="px-3 py-1.5 bg-[#4772b3] text-white rounded text-[11px]">Export Prefs JSON</button>
+                            <button data-cmd="importPrefs" class="px-3 py-1.5 bg-[#363636] hover:bg-[#444] rounded text-[11px]">Import Prefs JSON</button>
+                            <button data-cmd="resetPrefs" class="px-3 py-1.5 bg-red-700/80 hover:bg-red-600 text-white rounded text-[11px]">Reset Defaults</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RENDER MODAL -->
+    <div id="render-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-[140] flex items-center justify-center p-4">
+        <div class="bg-[#242424] border border-[#3e3e3e] rounded-lg shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col">
+            <div class="px-4 py-2.5 bg-[#2d2d2d] border-b border-[#3a3a3a] flex justify-between items-center">
+                <span class="font-semibold text-sm text-white">Render Image</span>
+                <button data-cmd="closeRender" class="text-neutral-400 hover:text-white">✕</button>
+            </div>
+            <div class="p-4 space-y-3">
+                <div class="flex flex-wrap items-center gap-3 text-xs">
+                    <select id="render-res">
+                        <option value="1280x720">1280 × 720 (720p)</option>
+                        <option value="1920x1080">1920 × 1080 (1080p)</option>
+                        <option value="3840x2160">3840 × 2160 (4K)</option>
+                        <option value="7680x4320">7680 × 4320 (8K)</option>
+                    </select>
+                    <label class="flex items-center space-x-1 cursor-pointer">
+                        <input type="checkbox" id="render-transparent" class="accent-orange-500">
+                        <span>Transparent BG</span>
+                    </label>
+                    <button data-cmd="executeRender" class="ml-auto px-3 py-1 bg-orange-600 hover:bg-orange-500 text-white rounded text-xs">Re-Render</button>
+                </div>
+                <div class="bg-[#111] border border-[#333] rounded flex items-center justify-center max-h-[50vh] overflow-hidden">
+                    <img id="render-preview-img" src="" alt="Render Preview" class="max-w-full max-h-[50vh] object-contain">
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button data-cmd="closeRender" class="px-3 py-1.5 bg-[#363636] rounded text-xs">Close</button>
+                    <button data-cmd="downloadRender" class="px-3 py-1.5 bg-[#4772b3] text-white rounded text-xs font-medium">Download PNG</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast">Ready</div>
+
+    <!-- ==========================================
+         THREE.JS r170+ ESM APPLICATION MODULE
+         ========================================== -->
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { TransformControls } from 'three/addons/controls/TransformControls.js';
+        import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
+        import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+        import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+        import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+        import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+        window.lucide?.createIcons();
+
+        // Core 3D State
+        let scene, camera, renderer, orbitControls, transformControls;
+        let dirLight, hemiLight, rimLight, gridHelper, axesHelper, cursorMesh;
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let pointerDown = { x: 0, y: 0 };
+
+        let objectsList = [];
+        let collections = ['Scene Collection'];
+        let bonesList = [];
+        let particlesList = [];
+        let selectedObject = null;
+        let objectCounter = 1;
+        let currentTransformMode = 'translate';
+        let activeMode = 'object'; // 'object' | 'edit' | 'sculpt'
+        let editSubElement = 'vertex';
+        let isSculpting = false;
+
+        // Modal Transform State (G / R / S)
+        let modalOp = null; // null | 'translate' | 'rotate' | 'scale'
+        let modalAxis = null; // null | 'x' | 'y' | 'z'
+        let modalPlanar = false;
+        let modalInputStr = '';
+        let modalStartTransform = null;
+
+        // History & Preferences
+        let historyStack = [];
+        let redoStack = [];
+        const DEFAULT_KEYMAP = {
+            move: 'g', rotate: 'r', scale: 's', select: 'q',
+            editMode: 'tab', keyframe: 'i', frame: 'f',
+            duplicate: 'shift+d', delete: 'x', play: 'space',
+            render: 'f12', search: 'f3', prefs: 'ctrl+,',
+            viewFront: '1', viewRight: '3', viewTop: '7', viewPersp: '0', toggleOrtho: '5'
+        };
+        let keymap = JSON.parse(localStorage.getItem('blendweb_keymap') || 'null') || { ...DEFAULT_KEYMAP };
+
+        // Animation State
+        const MAX_FRAMES = 120;
+        let currentFrame = 0;
+        let isPlaying = false;
+        let lastTime = performance.now();
+        let frameAccum = 0;
+        let fpsFrames = 0;
+        let fpsLast = performance.now();
+        const keyframesMap = new Map();
+        let nlaStrips = [{ name: 'Main Action', start: 0, end: 120 }];
+
+        // Node Graph State
+        let nodeGraphMode = 'shader'; // 'shader' | 'geometry'
+        let nodes = [];
+        let wires = [];
+        let pendingPort = null;
+
+        // Toast helper
+        let toastTimer;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+        }
+
+        // ==========================================
+        // INIT THREE.JS r170+ SCENE
+        // ==========================================
+        function init() {
+            const container = document.getElementById('viewport-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1b1b1b);
+            scene.fog = new THREE.Fog(0x1b1b1b, 30, 95);
+
+            camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 300);
+            camera.position.set(6, 4.5, 7);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.1;
+            container.appendChild(renderer.domElement);
+
+            hemiLight = new THREE.HemisphereLight(0xffffff, 0x444455, 0.7);
+            scene.add(hemiLight);
+
+            dirLight = new THREE.DirectionalLight(0xffffff, 1.3);
+            dirLight.position.set(8, 12, 8);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.set(2048, 2048);
+            scene.add(dirLight);
+
+            rimLight = new THREE.DirectionalLight(0x6495ed, 0.5);
+            rimLight.position.set(-8, 6, -8);
+            scene.add(rimLight);
+
+            gridHelper = new THREE.GridHelper(32, 32, 0x555555, 0x2c2c2c);
+            scene.add(gridHelper);
+            axesHelper = new THREE.AxesHelper(3);
+            axesHelper.position.y = 0.01;
+            scene.add(axesHelper);
+
+            // 3D Cursor Marker
+            cursorMesh = new THREE.Mesh(
+                new THREE.RingGeometry(0.14, 0.2, 24),
+                new THREE.MeshBasicMaterial({ color: 0xff5555, side: THREE.DoubleSide })
+            );
+            cursorMesh.rotation.x = -Math.PI / 2;
+            cursorMesh.position.set(0, 0.02, 0);
+            scene.add(cursorMesh);
+
+            orbitControls = new OrbitControls(camera, renderer.domElement);
+            orbitControls.enableDamping = true;
+
+            // Three.js r170+ TransformControls + getHelper()
+            transformControls = new TransformControls(camera, renderer.domElement);
+            transformControls.addEventListener('dragging-changed', (e) => {
+                orbitControls.enabled = !e.value;
+                if (!e.value) {
+                    if (document.getElementById('auto-key').checked) addKeyframe();
+                    pushUndo();
+                }
+            });
+            transformControls.addEventListener('objectChange', () => {
+                if (selectedObject) syncTransformUI();
+            });
+            scene.add(transformControls.getHelper());
+
+            bindUIEvents();
+
+            const starter = addPrimitive('cube', false);
+            starter.position.set(0, 0.75, 0);
+            selectObject(starter);
+            initDefaultNodes('shader');
+            pushUndo();
+            updateStats();
+            showToast('BlendWeb (Three.js r170) Ready');
+
+            lastTime = performance.now();
+            animate();
+        }
+
+        // ==========================================
+        // PRIMITIVES, CURVES, BONES & PARTICLES
+        // ==========================================
+        function createGeometry(type, detail = 1) {
+            switch (type) {
+                case 'cube': return new THREE.BoxGeometry(1.5, 1.5, 1.5, detail, detail, detail);
+                case 'sphere': return new THREE.SphereGeometry(0.9, 24 * detail, 16 * detail);
+                case 'icosahedron': return new THREE.IcosahedronGeometry(1, Math.min(detail, 3));
+                case 'cylinder': return new THREE.CylinderGeometry(0.75, 0.75, 1.6, 24 * detail, detail);
+                case 'cone': return new THREE.ConeGeometry(0.9, 1.8, 24 * detail, detail);
+                case 'torus': return new THREE.TorusGeometry(0.85, 0.3, 16 * detail, 32 * detail);
+                case 'torusknot': return new THREE.TorusKnotGeometry(0.7, 0.22, 64 * detail, 12 * detail);
+                case 'plane': return new THREE.PlaneGeometry(3, 3, 2 * detail, 2 * detail);
+                case 'suzanne': return new THREE.DodecahedronGeometry(0.95, Math.min(detail, 2));
+                default: return new THREE.BoxGeometry(1.5, 1.5, 1.5);
+            }
+        }
+
+        function addPrimitive(type, record = true) {
+            const geo = createGeometry(type, 1);
+            const mat = new THREE.MeshStandardMaterial({
+                color: type === 'cube' ? 0xe67e22 : new THREE.Color().setHSL(Math.random(), 0.55, 0.58),
+                roughness: 0.45,
+                metalness: 0.2,
+                flatShading: type === 'cube' || type === 'icosahedron' || type === 'suzanne',
+                side: type === 'plane' ? THREE.DoubleSide : THREE.FrontSide
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            mesh.name = `${type.charAt(0).toUpperCase() + type.slice(1)}_${objectCounter++}`;
+            mesh.userData = { type, detailLevel: 1, modifiers: [], modifierClones: [], collection: collections[0] || 'Scene Collection' };
+            mesh.position.copy(cursorMesh.position);
+            if (type !== 'plane') mesh.position.y = Math.max(0.75, cursorMesh.position.y);
+
+            scene.add(mesh);
+            objectsList.push(mesh);
+            selectObject(mesh);
+            if (record) { pushUndo(); showToast(`Added ${mesh.name}`); }
+            updateStats();
+            return mesh;
+        }
+
+        function addBezierCurve() {
+            const curve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(-1.5, 0.5, 0),
+                new THREE.Vector3(-0.5, 1.8, 0.6),
+                new THREE.Vector3(0.5, 0.4, -0.6),
+                new THREE.Vector3(1.5, 1.6, 0)
+            ]);
+            const geo = new THREE.TubeGeometry(curve, 32, 0.06, 8, false);
+            const mat = new THREE.MeshStandardMaterial({ color: 0x67d667, roughness: 0.35, metalness: 0.1 });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.name = `BezierCurve_${objectCounter++}`;
+            mesh.userData = { type: 'curve', curve, collection: collections[0] };
+            scene.add(mesh);
+            objectsList.push(mesh);
+            selectObject(mesh);
+            showToast(`Added ${mesh.name}`);
+        }
+
+        function curveToMesh() {
+            if (!selectedObject || !selectedObject.userData.curve) return showToast('Select a Bezier curve');
+            const thickGeo = new THREE.TubeGeometry(selectedObject.userData.curve, 40, 0.22, 12, false);
+            selectedObject.geometry.dispose();
+            selectedObject.geometry = thickGeo;
+            selectedObject.material.color.setHex(0xe67e22);
+            showToast('Converted curve to thick mesh');
+        }
+
+        function addBone() {
+            const boneGroup = new THREE.Group();
+            const shaft = new THREE.Mesh(
+                new THREE.ConeGeometry(0.14, 1.2, 8),
+                new THREE.MeshStandardMaterial({ color: 0xf1c40f, emissive: 0x332200, roughness: 0.3 })
+            );
+            shaft.position.y = 0.6;
+            const joint = new THREE.Mesh(
+                new THREE.SphereGeometry(0.18, 12, 12),
+                new THREE.MeshStandardMaterial({ color: 0xffaa00, roughness: 0.25 })
+            );
+            boneGroup.add(shaft, joint);
+            boneGroup.position.copy(cursorMesh.position);
+            boneGroup.name = `Bone_${bonesList.length + 1}`;
+            boneGroup.userData = { type: 'bone', boundMeshUuid: null };
+            scene.add(boneGroup);
+            objectsList.push(boneGroup);
+            bonesList.push(boneGroup);
+            selectObject(boneGroup);
+            renderBonesUI();
+            showToast(`Added ${boneGroup.name}`);
+        }
+
+        function bindToBone() {
+            if (!selectedObject || !selectedObject.isMesh) return showToast('Select a mesh first');
+            if (bonesList.length === 0) return showToast('Add a bone first');
+            const bone = bonesList[bonesList.length - 1];
+            bone.userData.boundMeshUuid = selectedObject.uuid;
+            showToast(`Bound ${selectedObject.name} to ${bone.name}`);
+        }
+
+        function renderBonesUI() {
+            const el = document.getElementById('bones-list');
+            el.innerHTML = '';
+            bonesList.forEach(b => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left px-2 py-1 rounded bg-[#262626] hover:bg-[#383838] text-[10px] flex justify-between';
+                btn.innerHTML = `<span>🦴 ${b.name}</span><span class="opacity-60">${b.userData.boundMeshUuid ? 'Bound' : 'Free'}</span>`;
+                btn.onclick = () => selectObject(b);
+                el.appendChild(btn);
+            });
+        }
+
+        function spawnParticleBurst() {
+            const origin = selectedObject ? selectedObject.position.clone() : cursorMesh.position.clone();
+            for (let i = 0; i < 24; i++) {
+                const p = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.08, 8, 8),
+                    new THREE.MeshStandardMaterial({ color: 0xff9f43, emissive: 0x552200 })
+                );
+                p.position.copy(origin);
+                p.userData = {
+                    vel: new THREE.Vector3((Math.random() - 0.5) * 0.16, Math.random() * 0.2 + 0.05, (Math.random() - 0.5) * 0.16)
+                };
+                scene.add(p);
+                particlesList.push(p);
+            }
+            showToast('Spawned 24 physics particles');
+        }
+
+        function addLight(type) {
+            const light = type === 'spot'
+                ? new THREE.SpotLight(0xfff0d0, 3, 30, Math.PI / 5)
+                : new THREE.PointLight(0xffffff, 2.5, 25);
+            light.position.set(2, 4, 2);
+            light.name = `${type === 'spot' ? 'Spot' : 'Point'}Light_${objectCounter++}`;
+            light.userData = { type: 'light' };
+            light.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.22), new THREE.MeshBasicMaterial({ color: 0xf1c40f, wireframe: true })));
+            scene.add(light);
+            objectsList.push(light);
+            selectObject(light);
+            showToast(`Added ${light.name}`);
+        }
+
+        function addCameraObj() {
+            const cam = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.6, 4), new THREE.MeshBasicMaterial({ color: 0x5aa9ff, wireframe: true }));
+            cam.position.set(4, 3, 5);
+            cam.lookAt(0, 0.5, 0);
+            cam.name = `Camera_${objectCounter++}`;
+            scene.add(cam);
+            objectsList.push(cam);
+            selectObject(cam);
+            showToast(`Added ${cam.name}`);
+        }
+
+        // ==========================================
+        // WORKSPACES & SUB-EDITORS
+        // ==========================================
+        function switchWorkspace(ws) {
+            document.querySelectorAll('.ws-tab').forEach(b => b.classList.toggle('active', b.dataset.ws === ws));
+            const sub = document.getElementById('sub-editor');
+            const nodeArea = document.getElementById('node-graph-area');
+            const uvPaintArea = document.getElementById('uv-paint-area');
+            const nodeBar = document.getElementById('node-add-bar');
+            const paintBar = document.getElementById('paint-bar');
+
+            sub.classList.add('hidden');
+            nodeArea.classList.add('hidden');
+            uvPaintArea.classList.add('hidden');
+            nodeBar.classList.add('hidden');
+            paintBar.classList.add('hidden');
+
+            if (ws === 'Sculpting') setMode('sculpt');
+            else if (ws === 'Modeling') setMode('edit');
+            else if (ws === 'Rigging') { setMode('object'); switchPropTab('rigging'); if (bonesList.length === 0) addBone(); }
+            else if (ws === 'Animation') { setMode('object'); switchBottomTab('dopesheet'); }
+            else if (ws === 'Rendering') { setMode('object'); switchPropTab('world'); }
+            else if (ws === 'Shading') {
+                setMode('object');
+                sub.classList.remove('hidden');
+                nodeArea.classList.remove('hidden');
+                nodeBar.classList.remove('hidden');
+                document.getElementById('sub-editor-title').textContent = 'Shader Node Editor';
+                initDefaultNodes('shader');
+            } else if (ws === 'Geometry Nodes') {
+                setMode('object');
+                sub.classList.remove('hidden');
+                nodeArea.classList.remove('hidden');
+                nodeBar.classList.remove('hidden');
+                document.getElementById('sub-editor-title').textContent = 'Geometry Nodes Editor';
+                initDefaultNodes('geometry');
+            } else if (ws === 'UV Editing' || ws === 'Texture Paint') {
+                setMode('object');
+                sub.classList.remove('hidden');
+                uvPaintArea.classList.remove('hidden');
+                if (ws === 'Texture Paint') paintBar.classList.remove('hidden');
+                document.getElementById('sub-editor-title').textContent = ws;
+                drawUvGrid();
+            } else {
+                setMode('object');
+            }
+        }
+
+        function setMode(mode) {
+            activeMode = mode;
+            const pill = document.getElementById('mode-pill');
+            document.getElementById('edit-hud').classList.toggle('hidden', mode !== 'edit');
+            document.getElementById('sculpt-hud').classList.toggle('hidden', mode !== 'sculpt');
+            document.getElementById('btn-mode-edit').classList.toggle('orange-active', mode === 'edit');
+            document.getElementById('btn-mode-sculpt').classList.toggle('orange-active', mode === 'sculpt');
+
+            if (mode === 'edit') {
+                pill.textContent = 'EDIT MODE';
+                pill.className = 'px-1.5 py-0.5 rounded bg-orange-600 text-white text-[10px] font-semibold';
+                if (selectedObject?.isMesh) selectedObject.material.wireframe = true;
+            } else if (mode === 'sculpt') {
+                pill.textContent = 'SCULPT MODE';
+                pill.className = 'px-1.5 py-0.5 rounded bg-pink-600 text-white text-[10px] font-semibold';
+                transformControls.detach();
+                if (selectedObject?.isMesh && (selectedObject.userData.detailLevel || 1) < 2) meshSubdivide();
+            } else {
+                pill.textContent = 'OBJECT MODE';
+                pill.className = 'px-1.5 py-0.5 rounded bg-[#4772b3] text-white text-[10px] font-semibold';
+                if (selectedObject && currentTransformMode !== 'select') transformControls.attach(selectedObject);
+            }
+            document.getElementById('status-mode').textContent = `Mode: ${mode.charAt(0).toUpperCase() + mode.slice(1)}`;
+        }
+
+        // ==========================================
+        // MESH EDITING, MODIFIERS & SCULPTING
+        // ==========================================
+        function meshSubdivide() {
+            if (!selectedObject?.isMesh) return showToast('Select a mesh');
+            const lvl = Math.min(4, (selectedObject.userData.detailLevel || 1) + 1);
+            selectedObject.geometry.dispose();
+            selectedObject.geometry = createGeometry(selectedObject.userData.type || 'cube', lvl);
+            selectedObject.userData.detailLevel = lvl;
+            updateStats();
+            showToast(`Subdivided (${lvl})`);
+        }
+
+        function meshExtrude() {
+            if (!selectedObject?.isMesh) return;
+            const pos = selectedObject.geometry.attributes.position;
+            for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 0.2) pos.setY(i, pos.getY(i) + 0.35);
+            pos.needsUpdate = true;
+            selectedObject.geometry.computeVertexNormals();
+            showToast('Extruded');
+        }
+
+        function meshInset() {
+            if (!selectedObject?.isMesh) return;
+            const pos = selectedObject.geometry.attributes.position;
+            for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 0.2) { pos.setX(i, pos.getX(i) * 0.82); pos.setZ(i, pos.getZ(i) * 0.82); }
+            pos.needsUpdate = true;
+            selectedObject.geometry.computeVertexNormals();
+            showToast('Inset');
+        }
+
+        function meshBevel() {
+            if (!selectedObject?.isMesh) return;
+            const pos = selectedObject.geometry.attributes.position;
+            for (let i = 0; i < pos.count; i++) pos.setXYZ(i, pos.getX(i) * 0.96, pos.getY(i) * 0.96, pos.getZ(i) * 0.96);
+            pos.needsUpdate = true;
+            selectedObject.geometry.computeVertexNormals();
+            showToast('Beveled / Smoothed');
+        }
+
+        function meshLoopCut() {
+            meshSubdivide();
+            showToast('Loop cut / ring subdivided');
+        }
+
+        function meshMerge() {
+            if (!selectedObject?.isMesh) return;
+            const pos = selectedObject.geometry.attributes.position;
+            for (let i = 0; i < pos.count; i++) {
+                pos.setX(i, Math.round(pos.getX(i) * 2) / 2);
+                pos.setY(i, Math.round(pos.getY(i) * 2) / 2);
+                pos.setZ(i, Math.round(pos.getZ(i) * 2) / 2);
+            }
+            pos.needsUpdate = true;
+            selectedObject.geometry.computeVertexNormals();
+            showToast('Merged / Snapped vertices');
+        }
+
+        function meshFlip() {
+            if (!selectedObject?.isMesh) return;
+            selectedObject.material.side = selectedObject.material.side === THREE.FrontSide ? THREE.BackSide : THREE.FrontSide;
+            selectedObject.material.needsUpdate = true;
+            showToast('Flipped normals');
+        }
+
+        function applySculptAtPoint(hitPt) {
+            if (!selectedObject?.isMesh) return;
+            const brush = document.getElementById('sculpt-brush-type').value;
+            const radius = parseFloat(document.getElementById('sculpt-radius').value);
+            const str = parseFloat(document.getElementById('sculpt-strength').value);
+            const sx = document.getElementById('sym-x').checked;
+            const sy = document.getElementById('sym-y').checked;
+            const sz = document.getElementById('sym-z').checked;
+
+            const centers = [selectedObject.worldToLocal(hitPt.clone())];
+            if (sx) centers.push(new THREE.Vector3(-centers[0].x, centers[0].y, centers[0].z));
+            if (sy) centers.push(new THREE.Vector3(centers[0].x, -centers[0].y, centers[0].z));
+            if (sz) centers.push(new THREE.Vector3(centers[0].x, centers[0].y, -centers[0].z));
+
+            const pos = selectedObject.geometry.attributes.position;
+            const norm = selectedObject.geometry.attributes.normal;
+
+            for (let i = 0; i < pos.count; i++) {
+                const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
+                for (const c of centers) {
+                    const d = Math.hypot(vx - c.x, vy - c.y, vz - c.z);
+                    if (d < radius) {
+                        const f = (1 - d / radius) * str;
+                        if (brush === 'draw') pos.setXYZ(i, vx + norm.getX(i) * f, vy + norm.getY(i) * f, vz + norm.getZ(i) * f);
+                        else if (brush === 'deflate') pos.setXYZ(i, vx - norm.getX(i) * f, vy - norm.getY(i) * f, vz - norm.getZ(i) * f);
+                        else if (brush === 'flatten') pos.setY(i, vy + (c.y - vy) * f * 2);
+                        else if (brush === 'smooth') pos.setXYZ(i, vx * (1 - f * 0.2), vy * (1 - f * 0.2), vz * (1 - f * 0.2));
+                        else if (brush === 'clay') pos.setXYZ(i, vx + norm.getX(i) * f * 0.7, vy + (c.y - vy) * f * 0.5, vz + norm.getZ(i) * f * 0.7);
+                        else if (brush === 'crease') pos.setXYZ(i, vx - norm.getX(i) * f * 1.4, vy - norm.getY(i) * f * 1.4, vz - norm.getZ(i) * f * 1.4);
+                        else if (brush === 'pinch') pos.setXYZ(i, vx + (c.x - vx) * f * 0.5, vy + (c.y - vy) * f * 0.5, vz + (c.z - vz) * f * 0.5);
+                        else if (brush === 'grab') pos.setXYZ(i, vx + (c.x - vx) * f * 0.8, vy + (c.y - vy) * f * 0.8, vz + (c.z - vz) * f * 0.8);
+                    }
+                }
+            }
+            pos.needsUpdate = true;
+            selectedObject.geometry.computeVertexNormals();
+        }
+
+        function addModifier(type) {
+            if (!type || !selectedObject?.isMesh) return;
+            selectedObject.userData.modifiers.push({ type, enabled: true });
+            applyModifiers(selectedObject);
+            renderModifiersUI();
+        }
+
+        function applyModifiers(mesh) {
+            (mesh.userData.modifierClones || []).forEach(c => mesh.remove(c));
+            mesh.userData.modifierClones = [];
+            mesh.material.wireframe = activeMode === 'edit';
+            for (const mod of mesh.userData.modifiers || []) {
+                if (!mod.enabled) continue;
+                if (mod.type === 'wireframe') mesh.material.wireframe = true;
+                else if (mod.type === 'mirror') {
+                    const cl = new THREE.Mesh(mesh.geometry, mesh.material);
+                    cl.position.x = -2; cl.scale.x = -1;
+                    mesh.add(cl); mesh.userData.modifierClones.push(cl);
+                } else if (mod.type === 'array') {
+                    for (let i = 1; i <= 2; i++) {
+                        const cl = new THREE.Mesh(mesh.geometry, mesh.material);
+                        cl.position.x = i * 2.1;
+                        mesh.add(cl); mesh.userData.modifierClones.push(cl);
+                    }
+                } else if (mod.type === 'displace') {
+                    const pos = mesh.geometry.attributes.position;
+                    for (let i = 0; i < pos.count; i++) pos.setY(i, pos.getY(i) + Math.sin(pos.getX(i) * 4) * 0.08);
+                    pos.needsUpdate = true; mesh.geometry.computeVertexNormals();
+                } else if (mod.type === 'twist') {
+                    const pos = mesh.geometry.attributes.position;
+                    for (let i = 0; i < pos.count; i++) {
+                        const a = pos.getY(i) * 0.3, x = pos.getX(i), z = pos.getZ(i);
+                        pos.setX(i, x * Math.cos(a) - z * Math.sin(a));
+                        pos.setZ(i, x * Math.sin(a) + z * Math.cos(a));
+                    }
+                    pos.needsUpdate = true; mesh.geometry.computeVertexNormals();
+                }
+            }
+        }
+
+        function renderModifiersUI() {
+            const box = document.getElementById('modifiers-list');
+            box.innerHTML = '';
+            const mods = selectedObject?.userData?.modifiers || [];
+            if (!mods.length) {
+                box.innerHTML = '<div class="text-[10px] text-neutral-500 text-center py-3">No modifiers</div>';
+                return;
+            }
+            mods.forEach((m, idx) => {
+                const row = document.createElement('div');
+                row.className = 'bg-[#1c1c1c] border border-[#353535] rounded p-1.5 flex justify-between items-center text-[10px]';
+                row.innerHTML = `<span class="capitalize">${m.type}</span><button class="px-1.5 py-0.5 rounded bg-red-700/70 text-white">✕</button>`;
+                row.querySelector('button').onclick = () => { mods.splice(idx, 1); applyModifiers(selectedObject); renderModifiersUI(); };
+                box.appendChild(row);
+            });
+        }
+
+        // ==========================================
+        // VISUAL NODE GRAPH (SHADER & GEOMETRY NODES)
+        // ==========================================
+        function initDefaultNodes(mode) {
+            nodeGraphMode = mode;
+            if (mode === 'shader') {
+                nodes = [
+                    { id: 'n1', title: 'Noise Texture', x: 24, y: 24, val: 0.5 },
+                    { id: 'n2', title: 'Principled BSDF', x: 230, y: 24, val: 0.45 },
+                    { id: 'n3', title: 'Material Output', x: 440, y: 24, val: 1.0 }
+                ];
+                wires = [{ from: 'n1', to: 'n2' }, { from: 'n2', to: 'n3' }];
+            } else {
+                nodes = [
+                    { id: 'g1', title: 'Group Input', x: 24, y: 24, val: 1.0 },
+                    { id: 'g2', title: 'Set Position', x: 230, y: 24, val: 0.25 },
+                    { id: 'g3', title: 'Geometry Output', x: 440, y: 24, val: 1.0 }
+                ];
+                wires = [{ from: 'g1', to: 'g2' }, { from: 'g2', to: 'g3' }];
+            }
+            renderNodeGraph();
+        }
+
+        function addNodeFromUI() {
+            const type = document.getElementById('node-type-select').value;
+            const id = 'nd_' + Date.now().toString(36);
+            nodes.push({ id, title: type, x: 80 + (nodes.length * 35) % 280, y: 30 + (nodes.length * 22) % 90, val: 0.5 });
+            renderNodeGraph();
+        }
+
+        function renderNodeGraph() {
+            const layer = document.getElementById('node-cards-layer');
+            const svg = document.getElementById('node-wires-svg');
+            layer.innerHTML = '';
+            svg.innerHTML = '';
+
+            nodes.forEach(n => {
+                const card = document.createElement('div');
+                card.className = 'absolute w-40 bg-[#252525] border border-[#444] rounded shadow-lg text-[10px]';
+                card.style.left = `${n.x}px`;
+                card.style.top = `${n.y}px`;
+                card.innerHTML = `
+                    <div class="px-2 py-1 bg-[#323232] rounded-t font-semibold text-orange-300 flex justify-between items-center cursor-move">
+                        <span>${n.title}</span>
+                        <span class="conn-dot w-2.5 h-2.5 rounded-full bg-orange-400 cursor-pointer" title="Connect Wire"></span>
+                    </div>
+                    <div class="p-2 space-y-1">
+                        <div class="flex justify-between text-neutral-400"><span>Factor</span><span>${Number(n.val).toFixed(2)}</span></div>
+                        <input type="range" min="0" max="1" step="0.05" value="${n.val}" class="w-full node-slider">
+                    </div>
+                `;
+
+                // Drag Node
+                const header = card.firstElementChild;
+                header.addEventListener('pointerdown', (e) => {
+                    if (e.target.classList.contains('conn-dot')) return;
+                    const sx = e.clientX - n.x, sy = e.clientY - n.y;
+                    const onMove = (ev) => { n.x = Math.max(0, ev.clientX - sx); n.y = Math.max(0, ev.clientY - sy); card.style.left = `${n.x}px`; card.style.top = `${n.y}px`; drawNodeWires(); };
+                    const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
+                    window.addEventListener('pointermove', onMove);
+                    window.addEventListener('pointerup', onUp);
+                });
+
+                // Wire Connection
+                card.querySelector('.conn-dot').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (!pendingPort) { pendingPort = n.id; showToast(`Wire started from ${n.title}`); }
+                    else if (pendingPort !== n.id) { wires.push({ from: pendingPort, to: n.id }); pendingPort = null; drawNodeWires(); showToast('Connected nodes'); }
+                });
+
+                card.querySelector('.node-slider').addEventListener('input', (e) => {
+                    n.val = parseFloat(e.target.value);
+                    card.querySelector('span.text-neutral-400 + span').textContent = n.val.toFixed(2);
+                });
+
+                layer.appendChild(card);
+            });
+            drawNodeWires();
+        }
+
+        function drawNodeWires() {
+            const svg = document.getElementById('node-wires-svg');
+            svg.innerHTML = '';
+            wires.forEach(w => {
+                const a = nodes.find(x => x.id === w.from);
+                const b = nodes.find(x => x.id === w.to);
+                if (!a || !b) return;
+                const x1 = a.x + 150, y1 = a.y + 14, x2 = b.x + 10, y2 = b.y + 14;
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', `M ${x1} ${y1} C ${(x1+x2)/2} ${y1}, ${(x1+x2)/2} ${y2}, ${x2} ${y2}`);
+                path.setAttribute('stroke', '#e67e22');
+                path.setAttribute('stroke-width', '2');
+                path.setAttribute('fill', 'none');
+                svg.appendChild(path);
+            });
+        }
+
+        function evaluateNodes() {
+            if (!selectedObject?.isMesh) return showToast('Select a mesh first');
+            const avg = nodes.reduce((acc, n) => acc + n.val, 0) / Math.max(1, nodes.length);
+            if (nodeGraphMode === 'shader') {
+                selectedObject.material.roughness = Math.min(1, Math.max(0.05, avg));
+                selectedObject.material.metalness = Math.min(1, Math.max(0, 1 - avg * 0.7));
+                selectedObject.material.needsUpdate = true;
+                syncMaterialUI();
+                showToast('Evaluated Shader Nodes onto material');
+            } else {
+                const pos = selectedObject.geometry.attributes.position;
+                for (let i = 0; i < pos.count; i++) {
+                    const disp = Math.sin(pos.getX(i) * 3 + avg * 6) * avg * 0.25;
+                    pos.setY(i, pos.getY(i) + disp);
+                }
+                pos.needsUpdate = true;
+                selectedObject.geometry.computeVertexNormals();
+                showToast('Evaluated Geometry Nodes onto mesh');
+            }
+        }
+
+        // ==========================================
+        // UV & TEXTURE PAINT
+        // ==========================================
+        function drawUvGrid() {
+            const c = document.getElementById('uv-paint-canvas');
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#222'; ctx.fillRect(0, 0, c.width, c.height);
+            ctx.strokeStyle = '#4772b3'; ctx.lineWidth = 1;
+            for (let i = 0; i <= c.width; i += 32) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, c.height); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(c.width, i); ctx.stroke();
+            }
+        }
+
+        function applyPaintedTexture() {
+            if (!selectedObject?.isMesh) return showToast('Select a mesh');
+            const c = document.getElementById('uv-paint-canvas');
+            const tex = new THREE.CanvasTexture(c);
+            tex.needsUpdate = true;
+            selectedObject.material.map = tex;
+            selectedObject.material.needsUpdate = true;
+            showToast('Applied painted texture to mesh');
+        }
+
+        // ==========================================
+        // ANIMATION, KEYFRAMES, GRAPH EDITOR & NLA
+        // ==========================================
+        function addKeyframe() {
+            if (!selectedObject) return;
+            const list = keyframesMap.get(selectedObject.uuid) || [];
+            const entry = {
+                frame: currentFrame,
+                pos: selectedObject.position.toArray(),
+                rot: [selectedObject.rotation.x, selectedObject.rotation.y, selectedObject.rotation.z],
+                scl: selectedObject.scale.toArray()
+            };
+            const idx = list.findIndex(k => k.frame === currentFrame);
+            if (idx >= 0) list[idx] = entry; else list.push(entry);
+            list.sort((a, b) => a.frame - b.frame);
+            keyframesMap.set(selectedObject.uuid, list);
+            renderKeyframeMarkers();
+            renderDopeSheet();
+            drawGraphEditor();
+            showToast(`Keyframe @ ${currentFrame}`);
+        }
+
+        function renderKeyframeMarkers() {
+            const track = document.getElementById('keyframe-track');
+            track.innerHTML = '';
+            if (!selectedObject) return;
+            for (const k of keyframesMap.get(selectedObject.uuid) || []) {
+                const d = document.createElement('div');
+                d.className = 'keyframe-diamond';
+                d.style.left = `${(k.frame / MAX_FRAMES) * 100}%`;
+                d.onclick = () => scrubToFrame(k.frame);
+                track.appendChild(d);
+            }
+        }
+
+        function renderDopeSheet() {
+            const wrap = document.getElementById('dopesheet-rows');
+            wrap.innerHTML = '';
+            objectsList.forEach(o => {
+                const keys = keyframesMap.get(o.uuid) || [];
+                const row = document.createElement('div');
+                row.className = 'flex items-center space-x-2 h-5 bg-[#232323] rounded px-2';
+                row.innerHTML = `<span class="w-24 text-[10px] truncate">${o.name}</span><div class="flex-1 relative h-full">${keys.map(k => `<div class="keyframe-diamond" style="left:${(k.frame/MAX_FRAMES)*100}%"></div>`).join('')}</div>`;
+                wrap.appendChild(row);
+            });
+        }
+
+        function renderNla() {
+            const wrap = document.getElementById('nla-strips');
+            wrap.innerHTML = '';
+            nlaStrips.forEach(s => {
+                const el = document.createElement('div');
+                el.className = 'bg-[#262626] border border-[#3d3d3d] rounded px-2 py-1 text-[10px] flex justify-between';
+                el.innerHTML = `<span class="text-orange-300 font-medium">${s.name}</span><span class="font-mono text-neutral-400">Frames ${s.start}–${s.end}</span>`;
+                wrap.appendChild(el);
+            });
+        }
+
+        function easeFn(t) {
+            const mode = document.getElementById('easing-select').value;
+            if (mode === 'easeIn') return t * t;
+            if (mode === 'easeOut') return 1 - (1 - t) * (1 - t);
+            if (mode === 'easeInOut') return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            if (mode === 'back') return 1 + 2.70158 * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2);
+            if (mode === 'bounce') return 1 - Math.abs(Math.cos(t * Math.PI * 2.5)) * (1 - t);
+            return t;
+        }
+
+        function drawGraphEditor() {
+            const c = document.getElementById('graph-canvas');
+            if (!c || c.parentElement.classList.contains('hidden')) return;
+            c.width = c.clientWidth; c.height = c.clientHeight;
+            const ctx = c.getContext('2d');
+            ctx.strokeStyle = '#e67e22'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 0; x <= c.width; x += 4) {
+                const y = c.height - (easeFn(x / c.width) * (c.height - 16) + 8);
+                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        function applyAnimAtFrame(frame) {
+            objectsList.forEach(obj => {
+                const keys = keyframesMap.get(obj.uuid);
+                if (!keys?.length) return;
+                if (frame <= keys[0].frame) { obj.position.fromArray(keys[0].pos); obj.rotation.set(...keys[0].rot); obj.scale.fromArray(keys[0].scl); return; }
+                if (frame >= keys[keys.length - 1].frame) { const l = keys[keys.length - 1]; obj.position.fromArray(l.pos); obj.rotation.set(...l.rot); obj.scale.fromArray(l.scl); return; }
+                for (let i = 0; i < keys.length - 1; i++) {
+                    const a = keys[i], b = keys[i + 1];
+                    if (frame >= a.frame && frame <= b.frame) {
+                        const t = easeFn((frame - a.frame) / (b.frame - a.frame));
+                        obj.position.set(a.pos[0] + (b.pos[0] - a.pos[0]) * t, a.pos[1] + (b.pos[1] - a.pos[1]) * t, a.pos[2] + (b.pos[2] - a.pos[2]) * t);
+                        obj.rotation.set(a.rot[0] + (b.rot[0] - a.rot[0]) * t, a.rot[1] + (b.rot[1] - a.rot[1]) * t, a.rot[2] + (b.rot[2] - a.rot[2]) * t);
+                        obj.scale.set(a.scl[0] + (b.scl[0] - a.scl[0]) * t, a.scl[1] + (b.scl[1] - a.scl[1]) * t, a.scl[2] + (b.scl[2] - a.scl[2]) * t);
+                        break;
+                    }
+                }
+            });
+            if (selectedObject) syncTransformUI();
+        }
+
+        function scrubToFrame(f) {
+            currentFrame = Math.max(0, Math.min(MAX_FRAMES, f));
+            document.getElementById('timeline-slider').value = currentFrame;
+            document.getElementById('current-frame-label').textContent = currentFrame;
+            applyAnimAtFrame(currentFrame);
+        }
+
+        function switchBottomTab(tab) {
+            ['timeline', 'dopesheet', 'graph', 'nla'].forEach(t => {
+                document.getElementById(`bottom-${t}`).classList.toggle('hidden', t !== tab);
+            });
+            document.querySelectorAll('.btab').forEach(b => {
+                const on = b.dataset.btab === tab;
+                b.classList.toggle('bg-[#4772b3]', on);
+                b.classList.toggle('text-white', on);
+            });
+            if (tab === 'dopesheet') renderDopeSheet();
+            if (tab === 'graph') drawGraphEditor();
+            if (tab === 'nla') renderNla();
+        }
+
+        // ==========================================
+        // SELECTION, OUTLINER, UNDO & FILE I/O
+        // ==========================================
+        function selectObject(obj) {
+            selectedObject = obj;
+            document.getElementById('selected-name-hud').textContent = obj ? obj.name : 'None';
+            if (obj && activeMode !== 'sculpt' && currentTransformMode !== 'select') {
+                transformControls.attach(obj);
+                transformControls.setMode(currentTransformMode);
+            } else {
+                transformControls.detach();
+            }
+            syncTransformUI();
+            syncMaterialUI();
+            renderOutliner();
+            renderModifiersUI();
+            renderKeyframeMarkers();
+        }
+
+        function renderOutliner() {
+            const list = document.getElementById('outliner-list');
+            list.innerHTML = '';
+            collections.forEach(col => {
+                const h = document.createElement('div');
+                h.className = 'text-[10px] font-semibold text-neutral-400 px-1.5 pt-1';
+                h.textContent = `📁 ${col}`;
+                list.appendChild(h);
+                objectsList.filter(o => (o.userData?.collection || collections[0]) === col).forEach(o => {
+                    const btn = document.createElement('button');
+                    btn.className = `w-full flex items-center justify-between px-3 py-1 rounded text-[11px] ${o === selectedObject ? 'bg-[#4772b3] text-white' : 'text-neutral-300 hover:bg-[#323232]'}`;
+                    btn.innerHTML = `<span class="truncate">${o.name}</span><span class="text-[9px]">${keyframesMap.has(o.uuid) ? '◆' : ''}</span>`;
+                    btn.onclick = () => selectObject(o);
+                    list.appendChild(btn);
+                });
+            });
+            updateStats();
+        }
+
+        function syncTransformUI() {
+            if (!selectedObject) return;
+            document.getElementById('prop-name').value = selectedObject.name;
+            document.getElementById('pos-x').value = selectedObject.position.x.toFixed(2);
+            document.getElementById('pos-y').value = selectedObject.position.y.toFixed(2);
+            document.getElementById('pos-z').value = selectedObject.position.z.toFixed(2);
+            document.getElementById('rot-x').value = THREE.MathUtils.radToDeg(selectedObject.rotation.x).toFixed(1);
+            document.getElementById('rot-y').value = THREE.MathUtils.radToDeg(selectedObject.rotation.y).toFixed(1);
+            document.getElementById('rot-z').value = THREE.MathUtils.radToDeg(selectedObject.rotation.z).toFixed(1);
+            document.getElementById('scl-x').value = selectedObject.scale.x.toFixed(2);
+            document.getElementById('scl-y').value = selectedObject.scale.y.toFixed(2);
+            document.getElementById('scl-z').value = selectedObject.scale.z.toFixed(2);
+        }
+
+        function syncMaterialUI() {
+            if (!selectedObject?.isMesh) return;
+            const m = selectedObject.material;
+            document.getElementById('mat-color').value = '#' + m.color.getHexString();
+            document.getElementById('mat-emissive').value = '#' + m.emissive.getHexString();
+            document.getElementById('mat-metalness').value = m.metalness;
+            document.getElementById('val-metalness').textContent = m.metalness.toFixed(2);
+            document.getElementById('mat-roughness').value = m.roughness;
+            document.getElementById('val-roughness').textContent = m.roughness.toFixed(2);
+            document.getElementById('mat-opacity').value = m.opacity;
+            document.getElementById('val-opacity').textContent = m.opacity.toFixed(2);
+            document.getElementById('mat-wireframe').checked = m.wireframe;
+            document.getElementById('mat-doublesided').checked = m.side === THREE.DoubleSide;
+        }
+
+        function captureSceneJSON() {
+            return JSON.stringify({
+                objects: objectsList.filter(o => o.isMesh).map(o => ({
+                    name: o.name, type: o.userData.type || 'cube',
+                    pos: o.position.toArray(), rot: [o.rotation.x, o.rotation.y, o.rotation.z], scl: o.scale.toArray(),
+                    color: o.material.color.getHexString(), metalness: o.material.metalness, roughness: o.material.roughness
+                }))
+            });
+        }
+
+        function restoreSceneJSON(str) {
+            const data = JSON.parse(str);
+            transformControls.detach();
+            objectsList.forEach(o => { scene.remove(o); o.geometry?.dispose(); o.material?.dispose(); });
+            objectsList = [];
+            (data.objects || []).forEach(it => {
+                const m = addPrimitive(it.type, false);
+                m.name = it.name;
+                m.position.fromArray(it.pos);
+                m.rotation.set(...it.rot);
+                m.scale.fromArray(it.scl);
+                m.material.color.set('#' + it.color);
+                m.material.metalness = it.metalness;
+                m.material.roughness = it.roughness;
+            });
+            selectObject(objectsList[objectsList.length - 1] || null);
+            updateStats();
+        }
+
+        function pushUndo() { historyStack.push(captureSceneJSON()); if (historyStack.length > 25) historyStack.shift(); redoStack = []; }
+        function undo() { if (historyStack.length <= 1) return; redoStack.push(historyStack.pop()); restoreSceneJSON(historyStack[historyStack.length - 1]); showToast('Undo'); }
+        function redo() { if (!redoStack.length) return; const s = redoStack.pop(); historyStack.push(s); restoreSceneJSON(s); showToast('Redo'); }
+
+        function downloadFile(content, name, type) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([content], { type }));
+            a.download = name; a.click();
+        }
+
+        // ==========================================
+        // MODAL TRANSFORM (G / R / S) & KEYMAP
+        // ==========================================
+        function startModalOp(op) {
+            if (!selectedObject) return;
+            modalOp = op;
+            modalAxis = null;
+            modalPlanar = false;
+            modalInputStr = '';
+            modalStartTransform = {
+                pos: selectedObject.position.clone(),
+                rot: selectedObject.rotation.clone(),
+                scl: selectedObject.scale.clone()
+            };
+            orbitControls.enabled = false;
+            updateModalHud();
+        }
+
+        function applyModalValue(val) {
+            if (!modalOp || !selectedObject || !modalStartTransform) return;
+            const n = parseFloat(val);
+            if (isNaN(n)) return;
+            if (modalOp === 'translate') {
+                selectedObject.position.copy(modalStartTransform.pos);
+                if (!modalAxis) selectedObject.position.x += n;
+                else if (!modalPlanar) selectedObject.position[modalAxis] += n;
+                else {
+                    if (modalAxis !== 'x') selectedObject.position.x += n;
+                    if (modalAxis !== 'y') selectedObject.position.y += n;
+                    if (modalAxis !== 'z') selectedObject.position.z += n;
+                }
+            } else if (modalOp === 'rotate') {
+                const rad = THREE.MathUtils.degToRad(n);
+                selectedObject.rotation.copy(modalStartTransform.rot);
+                if (!modalAxis) selectedObject.rotation.y += rad;
+                else selectedObject.rotation[modalAxis] += rad;
+            } else if (modalOp === 'scale') {
+                selectedObject.scale.copy(modalStartTransform.scl);
+                if (!modalAxis) selectedObject.scale.multiplyScalar(n);
+                else if (!modalPlanar) selectedObject.scale[modalAxis] *= n;
+                else {
+                    if (modalAxis !== 'x') selectedObject.scale.x *= n;
+                    if (modalAxis !== 'y') selectedObject.scale.y *= n;
+                    if (modalAxis !== 'z') selectedObject.scale.z *= n;
+                }
+            }
+            syncTransformUI();
+        }
+
+        function finishModalOp(commit) {
+            if (!modalOp || !selectedObject || !modalStartTransform) return;
+            if (!commit) {
+                selectedObject.position.copy(modalStartTransform.pos);
+                selectedObject.rotation.copy(modalStartTransform.rot);
+                selectedObject.scale.copy(modalStartTransform.scl);
+                syncTransformUI();
+            } else {
+                if (document.getElementById('auto-key').checked) addKeyframe();
+                pushUndo();
+            }
+            modalOp = null; modalAxis = null; modalPlanar = false; modalInputStr = ''; modalStartTransform = null;
+            orbitControls.enabled = true;
+            document.getElementById('modal-op-hud').classList.add('hidden');
+        }
+
+        function updateModalHud() {
+            const hud = document.getElementById('modal-op-hud');
+            if (!modalOp) return hud.classList.add('hidden');
+            hud.classList.remove('hidden');
+            const axLabel = modalAxis ? (modalPlanar ? `Planar ~${modalAxis.toUpperCase()}` : `Axis ${modalAxis.toUpperCase()}`) : 'Free';
+            hud.textContent = `${modalOp.toUpperCase()} [${axLabel}] ${modalInputStr ? ': ' + modalInputStr : ''}`;
+        }
+
+        // ==========================================
+        // COMMAND DISPATCHER & UI BINDINGS
+        // ==========================================
+        const COMMANDS = {
+            newScene: () => { restoreSceneJSON(JSON.stringify({ objects: [{ name: 'Cube_1', type: 'cube', pos: [0, 0.75, 0], rot: [0, 0, 0], scl: [1, 1, 1], color: 'e67e22', metalness: 0.2, roughness: 0.45 }] })); pushUndo(); showToast('New scene'); },
+            saveProject: () => { downloadFile(captureSceneJSON(), 'scene.blendweb', 'application/json'); showToast('Saved scene.blendweb'); },
+            openProject: () => document.getElementById('file-load-project').click(),
+            importOBJ: () => document.getElementById('file-import-obj').click(),
+            importGLTF: () => document.getElementById('file-import-gltf').click(),
+            importSTL: () => document.getElementById('file-import-stl').click(),
+            exportOBJ: () => { const g = new THREE.Group(); objectsList.filter(o => o.isMesh).forEach(o => g.add(o.clone())); downloadFile(new OBJExporter().parse(g), 'scene.obj', 'text/plain'); showToast('Exported OBJ'); },
+            exportSTL: () => { const g = new THREE.Group(); objectsList.filter(o => o.isMesh).forEach(o => g.add(o.clone())); downloadFile(new STLExporter().parse(g), 'scene.stl', 'text/plain'); showToast('Exported STL'); },
+            exportGLTF: () => { const g = new THREE.Group(); objectsList.filter(o => o.isMesh).forEach(o => g.add(o.clone())); new GLTFExporter().parse(g, r => { downloadFile(JSON.stringify(r, null, 2), 'scene.gltf', 'application/json'); showToast('Exported GLTF'); }, () => {}); },
+            exportGLB: () => { const g = new THREE.Group(); objectsList.filter(o => o.isMesh).forEach(o => g.add(o.clone())); new GLTFExporter().parse(g, r => { downloadFile(r, 'scene.glb', 'application/octet-stream'); showToast('Exported GLB'); }, () => {}, { binary: true }); },
+            undo, redo,
+            duplicate: () => { if (!selectedObject?.isMesh) return; const c = selectedObject.clone(); c.geometry = selectedObject.geometry.clone(); c.material = selectedObject.material.clone(); c.name += '_Copy'; c.position.x += 1.4; scene.add(c); objectsList.push(c); selectObject(c); pushUndo(); showToast('Duplicated'); },
+            delete: () => { if (!selectedObject) return; transformControls.detach(); scene.remove(selectedObject); objectsList = objectsList.filter(o => o !== selectedObject); selectObject(objectsList[objectsList.length - 1] || null); pushUndo(); showToast('Deleted'); },
+            frame: () => { if (selectedObject) { orbitControls.target.copy(selectedObject.position); orbitControls.update(); } },
+            toggleEdit: () => setMode(activeMode === 'edit' ? 'object' : 'edit'),
+            toggleSculpt: () => setMode(activeMode === 'sculpt' ? 'object' : 'sculpt'),
+            meshSubdivide, meshExtrude, meshInset, meshBevel, meshLoopCut, meshMerge, meshFlip,
+            sculptRemesh: () => meshSubdivide(),
+            add_cube: () => addPrimitive('cube'), add_sphere: () => addPrimitive('sphere'), add_icosahedron: () => addPrimitive('icosahedron'),
+            add_cylinder: () => addPrimitive('cylinder'), add_cone: () => addPrimitive('cone'), add_torus: () => addPrimitive('torus'),
+            add_torusknot: () => addPrimitive('torusknot'), add_plane: () => addPrimitive('plane'), add_suzanne: () => addPrimitive('suzanne'),
+            add_curve: addBezierCurve, curveToMesh, add_bone: addBone, bindToBone, add_emitter: spawnParticleBurst,
+            add_light_point: () => addLight('point'), add_light_spot: () => addLight('spot'), add_camera: addCameraObj,
+            addCollection: () => { const name = `Collection_${collections.length + 1}`; collections.push(name); renderOutliner(); showToast(`Added ${name}`); },
+            shadeSmooth: () => { if (selectedObject?.isMesh) { selectedObject.material.flatShading = false; selectedObject.material.needsUpdate = true; } },
+            shadeFlat: () => { if (selectedObject?.isMesh) { selectedObject.material.flatShading = true; selectedObject.material.needsUpdate = true; } },
+            centerOrigin: () => { if (selectedObject?.isMesh) { selectedObject.geometry.center(); showToast('Centered origin'); } },
+            resetTransform: () => { if (!selectedObject) return; selectedObject.position.set(0, 0.75, 0); selectedObject.rotation.set(0, 0, 0); selectedObject.scale.set(1, 1, 1); syncTransformUI(); },
+            toggleHide: () => { if (selectedObject) { selectedObject.visible = !selectedObject.visible; showToast(selectedObject.visible ? 'Shown' : 'Hidden'); } },
+            toggleGrid: () => { gridHelper.visible = !gridHelper.visible; axesHelper.visible = gridHelper.visible; },
+            toggleOrtho: () => {
+                const c = document.getElementById('viewport-container');
+                if (camera.isPerspectiveCamera) {
+                    const aspect = c.clientWidth / c.clientHeight, h = 6;
+                    camera = new THREE.OrthographicCamera(-h * aspect, h * aspect, h, -h, 0.1, 300);
+                    camera.position.set(6, 4.5, 7); camera.lookAt(0, 0.6, 0);
+                    orbitControls.object = camera; transformControls.camera = camera;
+                    showToast('Orthographic Camera');
+                } else {
+                    camera = new THREE.PerspectiveCamera(45, c.clientWidth / c.clientHeight, 0.1, 300);
+                    camera.position.set(6, 4.5, 7);
+                    orbitControls.object = camera; transformControls.camera = camera;
+                    showToast('Perspective Camera');
+                }
+            },
+            toggleT: () => document.getElementById('t-toolbar').classList.toggle('hidden'),
+            toggleN: () => document.getElementById('n-panel').classList.toggle('hidden'),
+            addKeyframe,
+            addNlaStrip: () => { nlaStrips.push({ name: `Strip_${nlaStrips.length + 1}`, start: 0, end: 120 }); renderNla(); },
+            rewind: () => { isPlaying = false; scrubToFrame(0); },
+            togglePlay: () => { isPlaying = !isPlaying; document.getElementById('play-text').textContent = isPlaying ? 'Pause' : 'Play'; },
+            preset_studio: () => { scene.background.setHex(0x1b1b1b); dirLight.color.setHex(0xffffff); dirLight.intensity = 1.3; showToast('Studio lighting'); },
+            preset_sunset: () => { scene.background.setHex(0x261418); dirLight.color.setHex(0xff944d); dirLight.intensity = 1.7; showToast('Sunset lighting'); },
+            preset_cyberpunk: () => { scene.background.setHex(0x090d1a); dirLight.color.setHex(0x00f0ff); dirLight.intensity = 1.5; showToast('Cyberpunk lighting'); },
+            preset_night: () => { scene.background.setHex(0x060810); dirLight.color.setHex(0x8ab4f8); dirLight.intensity = 0.7; showToast('Night lighting'); },
+            uploadTexture: () => document.getElementById('file-texture-upload').click(),
+            openSearch: () => { const m = document.getElementById('f3-search-modal'); m.classList.remove('hidden'); renderSearchResults(''); document.getElementById('f3-search-input').focus(); },
+            openPrefs: () => { document.getElementById('prefs-modal').classList.remove('hidden'); renderKeymapUI(); },
+            closePrefs: () => document.getElementById('prefs-modal').classList.add('hidden'),
+            exportPrefs: () => downloadFile(JSON.stringify({ theme: document.getElementById('pref-theme-select').value, keymap }, null, 2), 'blendweb_prefs.json', 'application/json'),
+            importPrefs: () => document.getElementById('file-prefs-import').click(),
+            resetPrefs: () => { keymap = { ...DEFAULT_KEYMAP }; localStorage.setItem('blendweb_keymap', JSON.stringify(keymap)); renderKeymapUI(); showToast('Reset preferences'); },
+            openRender: () => { document.getElementById('render-modal').classList.remove('hidden'); COMMANDS.executeRender(); },
+            closeRender: () => document.getElementById('render-modal').classList.add('hidden'),
+            executeRender: () => {
+                const wasGrid = gridHelper.visible, oldBg = scene.background;
+                gridHelper.visible = false; axesHelper.visible = false; cursorMesh.visible = false; transformControls.getHelper().visible = false;
+                if (document.getElementById('render-transparent').checked) scene.background = null;
+                renderer.render(scene, camera);
+                document.getElementById('render-preview-img').src = renderer.domElement.toDataURL('image/png');
+                scene.background = oldBg; gridHelper.visible = wasGrid; axesHelper.visible = wasGrid; cursorMesh.visible = true; transformControls.getHelper().visible = true;
+            },
+            downloadRender: () => { const a = document.createElement('a'); a.href = document.getElementById('render-preview-img').src; a.download = `render_${Date.now()}.png`; a.click(); }
+        };
+
+        function runCmd(cmd) {
+            if (COMMANDS[cmd]) COMMANDS[cmd]();
+        }
+
+        function setShadingMode(mode) {
+            document.querySelectorAll('[data-shade]').forEach(b => {
+                const active = b.dataset.shade === mode;
+                b.classList.toggle('bg-[#4772b3]', active);
+                b.classList.toggle('text-white', active);
+            });
+            objectsList.filter(o => o.isMesh).forEach(m => {
+                m.material.wireframe = mode === 'wireframe' || activeMode === 'edit';
+                m.material.flatShading = mode === 'solid';
+                m.material.needsUpdate = true;
+            });
+            showToast(`Shading: ${mode}`);
+        }
+
+        function renderSearchResults(q) {
+            const box = document.getElementById('f3-results');
+            box.innerHTML = '';
+            Object.keys(COMMANDS).filter(k => k.toLowerCase().includes(q.toLowerCase())).forEach(k => {
+                const b = document.createElement('button');
+                b.className = 'w-full text-left px-2.5 py-1 rounded text-[11px] hover:bg-[#4772b3] hover:text-white';
+                b.textContent = k;
+                b.onclick = () => { document.getElementById('f3-search-modal').classList.add('hidden'); runCmd(k); };
+                box.appendChild(b);
+            });
+        }
+
+        function renderKeymapUI() {
+            const box = document.getElementById('keymap-list');
+            const filter = (document.getElementById('keymap-filter').value || '').toLowerCase();
+            box.innerHTML = '';
+            Object.keys(keymap).filter(k => k.toLowerCase().includes(filter)).forEach(action => {
+                const row = document.createElement('div');
+                row.className = 'flex justify-between items-center bg-[#1c1c1c] px-2 py-1 rounded text-[11px]';
+                row.innerHTML = `<span>${action}</span><button class="px-2 py-0.5 bg-[#333] hover:bg-orange-600 rounded font-mono text-[10px]">${keymap[action]}</button>`;
+                row.querySelector('button').onclick = (ev) => {
+                    ev.target.textContent = 'Press key...';
+                    const handler = (ke) => {
+                        ke.preventDefault();
+                        keymap[action] = (ke.ctrlKey ? 'ctrl+' : '') + (ke.shiftKey ? 'shift+' : '') + ke.key.toLowerCase();
+                        localStorage.setItem('blendweb_keymap', JSON.stringify(keymap));
+                        window.removeEventListener('keydown', handler, true);
+                        renderKeymapUI();
+                    };
+                    window.addEventListener('keydown', handler, true);
+                };
+                box.appendChild(row);
+            });
+        }
+
+        function applyTheme(name) {
+            const palettes = {
+                dark: { '--bg-app': '#161616', '--bg-panel': '#232323', '--bg-header': '#1f1f1f', '--accent': '#4772b3', '--accent-warm': '#e67e22' },
+                light: { '--bg-app': '#d8d8d8', '--bg-panel': '#ececec', '--bg-header': '#e2e2e2', '--accent': '#3b66a8', '--accent-warm': '#d35400' },
+                midnight: { '--bg-app': '#0d1321', '--bg-panel': '#141e33', '--bg-header': '#101829', '--accent': '#2563eb', '--accent-warm': '#f59e0b' },
+                classic27: { '--bg-app': '#3b3b3b', '--bg-panel': '#4a4a4a', '--bg-header': '#424242', '--accent': '#5680c2', '--accent-warm': '#eb8c2d' },
+                cyberpunk: { '--bg-app': '#090914', '--bg-panel': '#13132b', '--bg-header': '#0e0e22', '--accent': '#00e5ff', '--accent-warm': '#ff2a85' }
+            };
+            const p = palettes[name] || palettes.dark;
+            Object.entries(p).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
+            document.body.style.color = name === 'light' ? '#181818' : '#e4e4e4';
+            showToast(`Theme: ${name}`);
+        }
+
+        function bindUIEvents() {
+            document.querySelectorAll('[data-cmd]').forEach(el => el.addEventListener('click', () => runCmd(el.dataset.cmd)));
+            document.querySelectorAll('.ws-tab').forEach(el => el.addEventListener('click', () => switchWorkspace(el.dataset.ws)));
+            document.querySelectorAll('[data-shade]').forEach(el => el.addEventListener('click', () => {
+                setShadingMode(el.dataset.shade);
+                document.getElementById('z-pie-menu').classList.add('hidden');
+            }));
+            document.querySelectorAll('[data-tmode]').forEach(el => el.addEventListener('click', () => {
+                currentTransformMode = el.dataset.tmode;
+                document.querySelectorAll('[data-tmode]').forEach(b => b.classList.toggle('active', b.dataset.tmode === currentTransformMode));
+                if (currentTransformMode === 'select' || !selectedObject) transformControls.detach();
+                else { transformControls.attach(selectedObject); transformControls.setMode(currentTransformMode); }
+            }));
+            document.querySelectorAll('.prop-tab').forEach(el => el.addEventListener('click', () => {
+                switchPropTab(el.dataset.ptab);
+            }));
+            document.querySelectorAll('.btab').forEach(el => el.addEventListener('click', () => switchBottomTab(el.dataset.btab)));
+            document.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', () => {
+                const v = el.dataset.view;
+                if (v === 'front') camera.position.set(0, 1.5, 9);
+                else if (v === 'right') camera.position.set(9, 1.5, 0);
+                else if (v === 'top') camera.position.set(0, 10, 0.01);
+                else camera.position.set(6, 4.5, 7);
+                orbitControls.target.set(0, 0.6, 0);
+                orbitControls.update();
+            }));
+            document.querySelectorAll('.subel-btn').forEach(el => el.addEventListener('click', () => {
+                editSubElement = el.dataset.subel;
+                document.querySelectorAll('.subel-btn').forEach(b => b.classList.toggle('bg-[#4772b3]', b.dataset.subel === editSubElement));
+                showToast(`Edit element: ${editSubElement}`);
+            }));
+            document.querySelectorAll('.tex-btn').forEach(el => el.addEventListener('click', () => applyProceduralTex(el.dataset.tex)));
+
+            document.getElementById('prop-name').addEventListener('input', e => { if (selectedObject) { selectedObject.name = e.target.value; renderOutliner(); } });
+            document.querySelectorAll('.t-inp').forEach(inp => inp.addEventListener('input', () => {
+                if (!selectedObject) return;
+                selectedObject.position.set(parseFloat(document.getElementById('pos-x').value) || 0, parseFloat(document.getElementById('pos-y').value) || 0, parseFloat(document.getElementById('pos-z').value) || 0);
+                selectedObject.rotation.set(THREE.MathUtils.degToRad(parseFloat(document.getElementById('rot-x').value) || 0), THREE.MathUtils.degToRad(parseFloat(document.getElementById('rot-y').value) || 0), THREE.MathUtils.degToRad(parseFloat(document.getElementById('rot-z').value) || 0));
+                selectedObject.scale.set(Math.max(0.01, parseFloat(document.getElementById('scl-x').value) || 1), Math.max(0.01, parseFloat(document.getElementById('scl-y').value) || 1), Math.max(0.01, parseFloat(document.getElementById('scl-z').value) || 1));
+            }));
+
+            document.querySelectorAll('.m-inp').forEach(inp => inp.addEventListener('input', () => {
+                if (!selectedObject?.isMesh) return;
+                const m = selectedObject.material;
+                m.color.set(document.getElementById('mat-color').value);
+                m.emissive.set(document.getElementById('mat-emissive').value);
+                m.metalness = parseFloat(document.getElementById('mat-metalness').value);
+                m.roughness = parseFloat(document.getElementById('mat-roughness').value);
+                m.opacity = parseFloat(document.getElementById('mat-opacity').value);
+                m.transparent = m.opacity < 0.99;
+                m.wireframe = document.getElementById('mat-wireframe').checked;
+                m.side = document.getElementById('mat-doublesided').checked ? THREE.DoubleSide : THREE.FrontSide;
+                m.needsUpdate = true;
+                syncMaterialUI();
+            }));
+
+            document.getElementById('add-modifier-select').addEventListener('change', e => { addModifier(e.target.value); e.target.value = ''; });
+            document.getElementById('timeline-slider').addEventListener('input', e => scrubToFrame(parseInt(e.target.value, 10)));
+            document.getElementById('easing-select').addEventListener('change', drawGraphEditor);
+            document.getElementById('btn-add-node').addEventListener('click', addNodeFromUI);
+            document.getElementById('btn-eval-nodes').addEventListener('click', evaluateNodes);
+            document.getElementById('btn-close-subeditor').addEventListener('click', () => document.getElementById('sub-editor').classList.add('hidden'));
+            document.getElementById('btn-apply-paint').addEventListener('click', applyPaintedTexture);
+            document.getElementById('btn-clear-paint').addEventListener('click', drawUvGrid);
+
+            document.getElementById('render-exposure').addEventListener('input', e => {
+                renderer.toneMappingExposure = parseFloat(e.target.value);
+                document.getElementById('val-exposure').textContent = renderer.toneMappingExposure.toFixed(2);
+            });
+            document.getElementById('phys-gravity-val').addEventListener('input', e => {
+                document.getElementById('val-gravity').textContent = parseFloat(e.target.value).toFixed(1);
+            });
+
+            // Prefs tabs
+            document.querySelectorAll('.pref-tab').forEach(b => b.addEventListener('click', () => {
+                document.querySelectorAll('.pref-tab').forEach(t => t.classList.toggle('bg-[#4772b3]', t === b));
+                ['themes', 'keymap', 'system'].forEach(p => document.getElementById(`pref-panel-${p}`).classList.toggle('hidden', p !== b.dataset.pref));
+            }));
+            document.getElementById('pref-theme-select').addEventListener('change', e => applyTheme(e.target.value));
+            document.getElementById('pref-scale').addEventListener('input', e => {
+                document.body.style.fontSize = `${Math.round(12 * (parseInt(e.target.value, 10) / 100))}px`;
+                document.getElementById('pref-scale-val').textContent = `${e.target.value}%`;
+            });
+            document.getElementById('keymap-filter').addEventListener('input', renderKeymapUI);
+            document.getElementById('f3-search-input').addEventListener('input', e => renderSearchResults(e.target.value));
+
+            // 2D UV Paint Canvas
+            const uvCanvas = document.getElementById('uv-paint-canvas');
+            let painting2D = false;
+            uvCanvas.addEventListener('pointerdown', () => { painting2D = true; });
+            window.addEventListener('pointerup', () => { painting2D = false; });
+            uvCanvas.addEventListener('pointermove', e => {
+                if (!painting2D) return;
+                const r = uvCanvas.getBoundingClientRect();
+                const x = ((e.clientX - r.left) / r.width) * uvCanvas.width;
+                const y = ((e.clientY - r.top) / r.height) * uvCanvas.height;
+                const ctx = uvCanvas.getContext('2d');
+                ctx.fillStyle = document.getElementById('paint-color').value;
+                ctx.beginPath();
+                ctx.arc(x, y, parseInt(document.getElementById('paint-size').value, 10) / 2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // File inputs
+            document.getElementById('file-load-project').addEventListener('change', e => {
+                const f = e.target.files[0]; if (!f) return;
+                const r = new FileReader(); r.onload = ev => { restoreSceneJSON(ev.target.result); showToast('Loaded project'); }; r.readAsText(f);
+            });
+            document.getElementById('file-import-obj').addEventListener('change', e => {
+                const f = e.target.files[0]; if (!f) return;
+                const r = new FileReader(); r.onload = ev => { const o = new OBJLoader().parse(ev.target.result); o.name = f.name; scene.add(o); objectsList.push(o); selectObject(o); showToast('Imported OBJ'); }; r.readAsText(f);
+            });
+            document.getElementById('file-import-gltf').addEventListener('change', e => {
+                const f = e.target.files[0]; if (!f) return;
+                new GLTFLoader().parse(URL.createObjectURL(f), () => {}, () => {});
+                const r = new FileReader(); r.onload = ev => {
+                    new GLTFLoader().parse(ev.target.result, '', gltf => {
+                        gltf.scene.name = f.name; scene.add(gltf.scene); objectsList.push(gltf.scene); selectObject(gltf.scene); showToast('Imported GLTF');
+                    });
+                }; r.readAsArrayBuffer(f);
+            });
+            document.getElementById('file-import-stl').addEventListener('change', e => {
+                const f = e.target.files[0]; if (!f) return;
+                const r = new FileReader(); r.onload = ev => {
+                    const geo = new STLLoader().parse(ev.target.result);
+                    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xb0b0b0 }));
+                    m.name = f.name; scene.add(m); objectsList.push(m); selectObject(m); showToast('Imported STL');
+                }; r.readAsArrayBuffer(f);
+            });
+            document.getElementById('file-texture-upload').addEventListener('change', e => {
+                const f = e.target.files[0]; if (!f || !selectedObject?.isMesh) return;
+                new THREE.TextureLoader().load(URL.createObjectURL(f), tex => { selectedObject.material.map = tex; selectedObject.material.needsUpdate = true; showToast('Texture applied'); });
+            });
+            document.getElementById('file-prefs-import').addEventListener('change', e => {
+                const f = e.target.files[0]; if (!f) return;
+                const r = new FileReader(); r.onload = ev => {
+                    const d = JSON.parse(ev.target.result);
+                    if (d.keymap) { keymap = { ...DEFAULT_KEYMAP, ...d.keymap }; localStorage.setItem('blendweb_keymap', JSON.stringify(keymap)); }
+                    if (d.theme) applyTheme(d.theme);
+                    renderKeymapUI(); showToast('Imported prefs');
+                }; r.readAsText(f);
+            });
+
+            // Viewport pointer & keyboard
+            const dom = renderer.domElement;
+            dom.addEventListener('pointerdown', e => {
+                pointerDown = { x: e.clientX, y: e.clientY };
+                if (activeMode === 'sculpt' && e.button === 0 && selectedObject?.isMesh) {
+                    isSculpting = true; orbitControls.enabled = false; doSculpt(e);
+                }
+            });
+            dom.addEventListener('pointermove', e => {
+                if (activeMode === 'sculpt') {
+                    const rect = dom.getBoundingClientRect();
+                    const cur = document.getElementById('sculpt-cursor');
+                    const px = parseFloat(document.getElementById('sculpt-radius').value) * 45;
+                    cur.style.display = 'block'; cur.style.width = `${px}px`; cur.style.height = `${px}px`;
+                    cur.style.left = `${e.clientX - rect.left}px`; cur.style.top = `${e.clientY - rect.top}px`;
+                    if (isSculpting) doSculpt(e);
+                }
+            });
+            dom.addEventListener('pointerup', e => {
+                if (isSculpting) { isSculpting = false; orbitControls.enabled = true; return; }
+                if (Math.hypot(e.clientX - pointerDown.x, e.clientY - pointerDown.y) > 5) return;
+                const rect = dom.getBoundingClientRect();
+                pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(pointer, camera);
+                const hits = raycaster.intersectObjects(objectsList, true);
+                if (hits.length) {
+                    let t = hits[0].object;
+                    while (t.parent && t.parent !== scene && !objectsList.includes(t)) t = t.parent;
+                    if (objectsList.includes(t)) selectObject(t);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                const c = document.getElementById('viewport-container');
+                if (camera.isPerspectiveCamera) camera.aspect = c.clientWidth / c.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(c.clientWidth, c.clientHeight);
+                drawGraphEditor();
+            });
+
+            window.addEventListener('keydown', onKeyDown);
+        }
+
+        function doSculpt(e) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(pointer, camera);
+            const hits = raycaster.intersectObject(selectedObject, false);
+            if (hits.length) applySculptAtPoint(hits[0].point);
+        }
+
+        function applyProceduralTex(type) {
+            if (!selectedObject?.isMesh) return;
+            if (type === 'none') { selectedObject.material.map = null; selectedObject.material.needsUpdate = true; return; }
+            const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+            const ctx = c.getContext('2d');
+            if (type === 'checker') {
+                for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { ctx.fillStyle = (x + y) % 2 ? '#333' : '#e5e5e5'; ctx.fillRect(x * 32, y * 32, 32, 32); }
+            } else if (type === 'grid') {
+                ctx.fillStyle = '#222'; ctx.fillRect(0, 0, 256, 256); ctx.strokeStyle = '#ff9800';
+                for (let i = 0; i <= 256; i += 32) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke(); }
+            } else if (type === 'brick') {
+                ctx.fillStyle = '#aaa'; ctx.fillRect(0, 0, 256, 256); ctx.fillStyle = '#9e3a2b';
+                for (let y = 0; y < 8; y++) for (let x = -1; x < 5; x++) ctx.fillRect(x * 64 + (y % 2) * 32 + 2, y * 32 + 2, 60, 28);
+            } else if (type === 'wood') {
+                ctx.fillStyle = '#7c5332'; ctx.fillRect(0, 0, 256, 256); ctx.strokeStyle = '#56361d';
+                for (let y = 0; y < 256; y += 6) { ctx.beginPath(); ctx.moveTo(0, y); ctx.bezierCurveTo(85, y + 6, 170, y - 6, 256, y); ctx.stroke(); }
+            } else {
+                const img = ctx.createImageData(256, 256);
+                for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = v; img.data[i+1] = v; img.data[i+2] = v; img.data[i+3] = 255; }
+                ctx.putImageData(img, 0, 0);
+            }
+            const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            selectedObject.material.map = tex; selectedObject.material.needsUpdate = true;
+            showToast(`Texture: ${type}`);
+        }
+
+        function switchPropTab(tab) {
+            document.querySelectorAll('.prop-tab').forEach(b => b.classList.toggle('active', b.dataset.ptab === tab));
+            ['transform', 'modifiers', 'material', 'rigging', 'physics', 'world'].forEach(t => document.getElementById(`ptab-${t}`).classList.toggle('hidden', t !== tab));
+        }
+
+        function updateStats() {
+            let verts = 0, tris = 0;
+            objectsList.forEach(o => {
+                if (o.isMesh && o.geometry) {
+                    const p = o.geometry.attributes.position;
+                    if (p) verts += p.count;
+                    tris += o.geometry.index ? o.geometry.index.count / 3 : (p ? p.count / 3 : 0);
+                }
+            });
+            document.getElementById('status-stats').textContent = `Verts: ${verts} | Tris: ${Math.floor(tris)} | Objects: ${objectsList.length}`;
+        }
+
+        function onKeyDown(e) {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') {
+                if (e.key === 'Escape') { document.getElementById('f3-search-modal').classList.add('hidden'); e.target.blur(); }
+                return;
+            }
+
+            // Handle active modal G / R / S transform
+            if (modalOp) {
+                if (e.key === 'Escape') { finishModalOp(false); return; }
+                if (e.key === 'Enter') { finishModalOp(true); return; }
+                const k = e.key.toLowerCase();
+                if (k === 'x' || k === 'y' || k === 'z') {
+                    modalAxis = k;
+                    modalPlanar = e.shiftKey;
+                    updateModalHud();
+                    if (modalInputStr) applyModalValue(modalInputStr);
+                    return;
+                }
+                if (/^[0-9.\-]$/.test(e.key)) {
+                    modalInputStr += e.key;
+                    updateModalHud();
+                    applyModalValue(modalInputStr);
+                    return;
+                }
+                if (e.key === 'Backspace') {
+                    modalInputStr = modalInputStr.slice(0, -1);
+                    updateModalHud();
+                    if (modalInputStr) applyModalValue(modalInputStr);
+                    return;
+                }
+            }
+
+            // Shift+A Add Menu
+            if (e.shiftKey && e.key.toLowerCase() === 'a') {
+                e.preventDefault();
+                const m = document.getElementById('shift-a-menu');
+                m.style.left = '80px'; m.style.top = '70px';
+                m.classList.toggle('hidden');
+                return;
+            }
+
+            // Z Pie Menu
+            if (e.key.toLowerCase() === 'z' && !e.ctrlKey && !e.shiftKey) {
+                const m = document.getElementById('z-pie-menu');
+                m.style.right = '60px'; m.style.top = '48px';
+                m.classList.toggle('hidden');
+                return;
+            }
+
+            const combo = (e.ctrlKey ? 'ctrl+' : '') + (e.shiftKey ? 'shift+' : '') + (e.key === ' ' ? 'space' : e.key.toLowerCase());
+            if (combo === keymap.move) { e.preventDefault(); startModalOp('translate'); }
+            else if (combo === keymap.rotate) { e.preventDefault(); startModalOp('rotate'); }
+            else if (combo === keymap.scale) { e.preventDefault(); startModalOp('scale'); }
+            else if (combo === keymap.select) runCmd('select') || (currentTransformMode = 'select', transformControls.detach());
+            else if (combo === keymap.editMode) { e.preventDefault(); runCmd('toggleEdit'); }
+            else if (combo === keymap.keyframe) runCmd('addKeyframe');
+            else if (combo === keymap.frame) runCmd('frame');
+            else if (combo === keymap.duplicate) { e.preventDefault(); runCmd('duplicate'); }
+            else if (combo === keymap.delete || e.key === 'Delete') runCmd('delete');
+            else if (combo === keymap.play) { e.preventDefault(); runCmd('togglePlay'); }
+            else if (e.key === 'F12') { e.preventDefault(); runCmd('openRender'); }
+            else if (e.key === 'F3') { e.preventDefault(); runCmd('openSearch'); }
+            else if (combo === keymap.prefs) { e.preventDefault(); runCmd('openPrefs'); }
+            else if (e.key === keymap.viewFront) COMMANDS.frame() || camera.position.set(0, 1.5, 9);
+            else if (e.key === keymap.viewRight) camera.position.set(9, 1.5, 0);
+            else if (e.key === keymap.viewTop) camera.position.set(0, 10, 0.01);
+            else if (e.key === keymap.viewPersp) camera.position.set(6, 4.5, 7);
+            else if (e.key === keymap.toggleOrtho) runCmd('toggleOrtho');
+            else if (e.ctrlKey && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+            else if (e.ctrlKey && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+            else if (e.ctrlKey && e.key.toLowerCase() === 's') { e.preventDefault(); runCmd('saveProject'); }
+            else if (e.key === 'Escape') {
+                document.getElementById('shift-a-menu').classList.add('hidden');
+                document.getElementById('z-pie-menu').classList.add('hidden');
+                document.getElementById('f3-search-modal').classList.add('hidden');
+                document.getElementById('prefs-modal').classList.add('hidden');
+                document.getElementById('render-modal').classList.add('hidden');
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const now = performance.now();
+            const dt = (now - lastTime) / 1000;
+            lastTime = now;
+
+            fpsFrames++;
+            if (now - fpsLast >= 500) {
+                document.getElementById('status-fps').textContent = `FPS: ${Math.round((fpsFrames * 1000) / (now - fpsLast))}`;
+                fpsFrames = 0; fpsLast = now;
+            }
+
+            if (isPlaying) {
+                const fps = parseInt(document.getElementById('fps-select').value, 10) || 30;
+                frameAccum += dt;
+                if (frameAccum >= 1 / fps) {
+                    const step = Math.floor(frameAccum * fps);
+                    frameAccum -= step / fps;
+                    scrubToFrame((currentFrame + step) > MAX_FRAMES ? 0 : currentFrame + step);
+                }
+            }
+
+            // Particle gravity & bounce
+            if (particlesList.length && document.getElementById('phys-gravity').checked) {
+                const g = parseFloat(document.getElementById('phys-gravity-val').value) * 0.0012;
+                particlesList.forEach(p => {
+                    p.userData.vel.y += g;
+                    p.position.add(p.userData.vel);
+                    if (p.position.y < 0.08) {
+                        p.position.y = 0.08;
+                        p.userData.vel.y *= -0.65;
+                    }
+                });
+            }
+
+            orbitControls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
