@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🧊 BlendWeb `v1.1`
+# 🧊 BlendWeb `v1.2`
 
 **Desktop 3D Modelling & Animation Studio • Nodes, Modifiers & Rigging • Native Windows App**
 
