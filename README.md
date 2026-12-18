@@ -6,7 +6,7 @@
 
 A full-featured desktop 3D creation and animation workspace built with Three.js and `pywebview` — featuring modelling, sculpting, rigging, physics, node editing, animation, customizable keybinds, and local preferences persistence.
 
-[![Download Latest Release](https://img.shields.io/badge/Download-Latest_Release_(v1.1)-f97316?style=for-the-badge&logo=github&logoColor=white)](https://github.com/nextiletext/BlendWeb/releases)
+[![Download Latest Release](https://img.shields.io/badge/Download-Latest_Release_(v1.2)-f97316?style=for-the-badge&logo=github&logoColor=white)](https://github.com/nextiletext/BlendWeb/releases)
 [![Try Web Version](https://img.shields.io/badge/Try_Online-BlendWeb_Web_Version-0ea5e9?style=for-the-badge&logo=googlechrome&logoColor=white)](https://nextiletext.github.io/BlendWeb/)
 [![Creator Page](https://img.shields.io/badge/Creator-Projects_%26_Support-ec4899?style=for-the-badge)](https://nextiletext.github.io/page/)
 
