@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BlendWeb Studio</title>
+  <title>BlendWeb</title>
   <style>
     :root {
       --bg-app: #1b1c20;
@@ -11,7 +11,6 @@
       --bg-header: #2d3038;
       --bg-hover: #353942;
       --accent: #ea762c;
-      --accent-hover: #f5863e;
       --text-main: #eef0f4;
       --text-muted: #9aa1b0;
       --border: #3a3e48;
@@ -21,7 +20,7 @@
       margin: 0;
       background: var(--bg-app);
       color: var(--text-main);
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-family: "Segoe UI", system-ui, sans-serif;
       height: 100vh;
       display: flex;
       flex-direction: column;
@@ -37,9 +36,8 @@
       padding: 0 10px;
       gap: 8px;
     }
-    .brand { font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 6px; }
-    .toolbar-group { display: flex; align-items: center; gap: 5px; }
-    button, select, input[type="number"], input[type="text"] {
+    .toolbar { display: flex; align-items: center; gap: 6px; }
+    button, select, input {
       background: var(--bg-panel);
       color: var(--text-main);
       border: 1px solid var(--border);
@@ -49,76 +47,19 @@
       cursor: pointer;
     }
     button:hover { background: var(--bg-hover); }
-    button.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-    .workspace {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 52px 1fr 270px;
-      overflow: hidden;
-    }
-    .workspace.hide-left { grid-template-columns: 0px 1fr 270px; }
-    .workspace.hide-right { grid-template-columns: 52px 1fr 0px; }
-    .workspace.hide-left.hide-right { grid-template-columns: 0px 1fr 0px; }
-    .shelf {
-      background: var(--bg-panel);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 8px 4px;
-      gap: 6px;
-      overflow: hidden;
-    }
-    .shelf button { width: 40px; padding: 6px 2px; text-align: center; font-size: 11px; }
-    .viewport-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+    button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .main { flex: 1; position: relative; overflow: hidden; }
     #viewport { width: 100%; height: 100%; display: block; }
-    .hud {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(27, 28, 32, 0.78);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 10px;
-      font-size: 11px;
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-    .hud strong { color: var(--text-main); }
-    .inspector {
-      background: var(--bg-panel);
-      border-left: 1px solid var(--border);
-      padding: 12px;
-      overflow-y: auto;
-      font-size: 12px;
-    }
-    .section-title {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      margin: 12px 0 6px;
-    }
-    .prop-row {
-      display: grid;
-      grid-template-columns: 64px 1fr 1fr 1fr;
-      gap: 4px;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .prop-row input { width: 100%; padding: 3px 5px; cursor: text; }
-
-    /* Custom Blender-style Context Menu */
     #context-menu {
       position: fixed;
       display: none;
-      min-width: 185px;
+      min-width: 180px;
       background: var(--bg-header);
       border: 1px solid var(--border);
       border-radius: 6px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
       padding: 4px;
-      z-index: 999;
+      z-index: 1000;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
       font-size: 12px;
     }
     .ctx-item {
@@ -129,11 +70,6 @@
       cursor: pointer;
     }
     .ctx-item:hover { background: var(--accent); color: #fff; }
-    .ctx-sep { height: 1px; background: var(--border); margin: 4px 0; }
-    .ctx-hint { color: var(--text-muted); font-size: 11px; }
-    .ctx-item:hover .ctx-hint { color: #ffe6d5; }
-
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -141,658 +77,265 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 1000;
+      z-index: 2000;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 480px;
+      width: 420px;
       max-width: 92vw;
       background: var(--bg-header);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 16px;
+      font-size: 12px;
     }
-    .modal h3 { margin: 0 0 12px; font-size: 15px; }
-    .pref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .pref-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
-    .pref-check { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 8px; }
-    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-    footer {
-      height: 24px;
-      background: var(--bg-header);
-      border-top: 1px solid var(--border);
-      padding: 0 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--text-muted);
-    }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .footer-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="toolbar-group">
-      <div class="brand">🧊 BlendWeb</div>
-      <button id="btn-add-cube">+ Cube</button>
-      <button id="btn-add-sphere">+ Sphere</button>
-      <button id="btn-add-cone">+ Cone</button>
-      <button id="btn-add-torus">+ Torus</button>
+    <div class="toolbar">
+      <strong>BlendWeb</strong>
+      <button id="add-cube">+ Cube</button>
+      <button id="add-sphere">+ Sphere</button>
+      <button id="mode-move" class="active">Move (G)</button>
+      <button id="mode-rotate">Rotate (R)</button>
+      <button id="mode-scale">Scale (S)</button>
     </div>
-
-    <div class="toolbar-group">
-      <button id="btn-shading">Solid</button>
-      <button id="btn-snap">Snap: Off</button>
-      <select id="save-format" title="Save As Format">
-        <option value="blend">Save As .blend</option>
-        <option value="blendweb">Save As .blendweb</option>
-        <option value="obj">Export .obj</option>
-        <option value="stl">Export .stl</option>
-        <option value="json">Save As .json</option>
+    <div class="toolbar">
+      <select id="save-ext">
+        <option value="blend">.blend</option>
+        <option value="blendweb">.blendweb</option>
+        <option value="obj">.obj</option>
+        <option value="stl">.stl</option>
+        <option value="json">.json</option>
       </select>
       <button id="btn-save-as">Save As</button>
-      <button id="btn-prefs">⚙ Preferences</button>
+      <button id="btn-prefs">Preferences</button>
     </div>
   </header>
 
-  <div class="workspace" id="workspace">
-    <aside class="shelf" id="tool-shelf">
-      <button data-mode="select" class="tool-btn active" title="Select (Q)">Sel</button>
-      <button data-mode="move" class="tool-btn" title="Move / Grab (G)">Move</button>
-      <button data-mode="rotate" class="tool-btn" title="Rotate (R)">Rot</button>
-      <button data-mode="scale" class="tool-btn" title="Scale (S)">Scale</button>
-    </aside>
-
-    <main class="viewport-wrap" id="viewport-wrap">
-      <canvas id="viewport"></canvas>
-      <div class="hud" id="hud">
-        <strong>MMB / Alt+LMB</strong>: Orbit &nbsp;|&nbsp;
-        <strong>Shift+MMB</strong>: Pan &nbsp;|&nbsp;
-        <strong>Scroll</strong>: Zoom &nbsp;|&nbsp;
-        <strong>RMB</strong>: Blender Menu &nbsp;|&nbsp;
-        <strong>G / R / S</strong>: Transform
-      </div>
-    </main>
-
-    <aside class="inspector" id="inspector">
-      <div><strong>Active Object</strong></div>
-      <div class="section-title">Name & Color</div>
-      <div style="display:flex; gap:6px; margin-bottom:8px;">
-        <input type="text" id="obj-name" style="flex:1; cursor:text;" />
-        <input type="color" id="obj-color" value="#ea762c" />
-      </div>
-
-      <div class="section-title">Location (X, Y, Z)</div>
-      <div class="prop-row">
-        <span>Loc</span>
-        <input type="number" step="0.1" id="loc-x" />
-        <input type="number" step="0.1" id="loc-y" />
-        <input type="number" step="0.1" id="loc-z" />
-      </div>
-
-      <div class="section-title">Rotation (Deg)</div>
-      <div class="prop-row">
-        <span>Rot</span>
-        <input type="number" step="5" id="rot-x" />
-        <input type="number" step="5" id="rot-y" />
-        <input type="number" step="5" id="rot-z" />
-      </div>
-
-      <div class="section-title">Scale</div>
-      <div class="prop-row">
-        <span>Scale</span>
-        <input type="number" step="0.1" id="scl-x" />
-        <input type="number" step="0.1" id="scl-y" />
-        <input type="number" step="0.1" id="scl-z" />
-      </div>
-
-      <div class="section-title">Quick Actions</div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button id="btn-dup">Duplicate (Shift+D)</button>
-        <button id="btn-del">Delete (X)</button>
-        <button id="btn-reset-view">Reset View</button>
-      </div>
-    </aside>
+  <div class="main">
+    <canvas id="viewport"></canvas>
   </div>
 
-  <!-- Custom BlendWeb Right-Click Context Menu -->
   <div id="context-menu">
-    <div class="ctx-item" data-action="move"><span>Move Object</span><span class="ctx-hint">G</span></div>
-    <div class="ctx-item" data-action="rotate"><span>Rotate Object</span><span class="ctx-hint">R</span></div>
-    <div class="ctx-item" data-action="scale"><span>Scale Object</span><span class="ctx-hint">S</span></div>
-    <div class="ctx-sep"></div>
-    <div class="ctx-item" data-action="dup"><span>Duplicate</span><span class="ctx-hint">Shift+D</span></div>
-    <div class="ctx-item" data-action="del"><span>Delete</span><span class="ctx-hint">X</span></div>
-    <div class="ctx-sep"></div>
-    <div class="ctx-item" data-action="add-cube"><span>Add Cube</span><span class="ctx-hint">Mesh</span></div>
-    <div class="ctx-item" data-action="reset-view"><span>Reset Camera</span><span class="ctx-hint">Home</span></div>
+    <div class="ctx-item" data-act="move"><span>Move</span><span>G</span></div>
+    <div class="ctx-item" data-act="rotate"><span>Rotate</span><span>R</span></div>
+    <div class="ctx-item" data-act="scale"><span>Scale</span><span>S</span></div>
+    <div class="ctx-item" data-act="cube"><span>Add Cube</span><span></span></div>
+    <div class="ctx-item" data-act="reset"><span>Reset View</span><span>Home</span></div>
   </div>
 
-  <!-- Preferences Modal -->
   <div class="modal-backdrop" id="prefs-modal">
     <div class="modal">
-      <h3>BlendWeb Preferences</h3>
-      <div class="pref-grid">
-        <div class="pref-field">
-          <label for="pref-select-btn">Select Mouse Button</label>
-          <select id="pref-select-btn">
-            <option value="left">Left Click Select</option>
-            <option value="right">Right Click Select (Classic)</option>
-          </select>
-        </div>
-        <div class="pref-field">
-          <label for="pref-orbit-sens">Orbit Sensitivity</label>
-          <input type="number" step="0.1" min="0.2" max="3" id="pref-orbit-sens" />
-        </div>
-        <div class="pref-field">
-          <label for="pref-zoom-sens">Zoom Sensitivity</label>
-          <input type="number" step="0.1" min="0.2" max="3" id="pref-zoom-sens" />
-        </div>
-        <div class="pref-field">
-          <label for="pref-snap-step">Snap Increment</label>
-          <input type="number" step="0.25" min="0.1" max="5" id="pref-snap-step" />
-        </div>
+      <h3 style="margin:0 0 12px;">Preferences</h3>
+      <div class="row">
+        <label for="pref-select">Select Mouse Button</label>
+        <select id="pref-select">
+          <option value="left">Left Click</option>
+          <option value="right">Right Click</option>
+        </select>
       </div>
-
-      <label class="pref-check"><input type="checkbox" id="pref-show-grid" /> Show Floor Grid</label>
-      <label class="pref-check"><input type="checkbox" id="pref-show-hud" /> Show Viewport Controls HUD</label>
-      <label class="pref-check"><input type="checkbox" id="pref-autosave" /> Auto-Save Scene to Local Storage</label>
-
+      <div class="row">
+        <label for="pref-orbit">Orbit Sensitivity</label>
+        <input type="number" id="pref-orbit" step="0.1" min="0.2" max="3" style="width:80px;" />
+      </div>
+      <div class="row">
+        <label for="pref-zoom">Zoom Sensitivity</label>
+        <input type="number" id="pref-zoom" step="0.1" min="0.2" max="3" style="width:80px;" />
+      </div>
+      <div class="row">
+        <label for="pref-grid">Show Grid</label>
+        <input type="checkbox" id="pref-grid" />
+      </div>
       <div style="display:flex; gap:8px; margin-top:8px;">
-        <button id="btn-export-prefs">Export Prefs JSON</button>
-        <button id="btn-import-prefs">Import Prefs JSON</button>
-        <input type="file" id="prefs-file-input" accept=".json" style="display:none;" />
+        <button id="btn-export-prefs">Export Prefs</button>
+        <button id="btn-import-prefs">Import Prefs</button>
+        <input type="file" id="prefs-input" accept=".json" style="display:none;" />
       </div>
-
-      <div class="modal-footer">
-        <button id="btn-close-prefs">Cancel</button>
-        <button id="btn-save-prefs" class="active">Save Preferences</button>
+      <div class="footer-actions">
+        <button id="btn-cancel-prefs">Cancel</button>
+        <button id="btn-apply-prefs" class="active">Save</button>
       </div>
     </div>
   </div>
-
-  <footer>
-    <span id="status-left">Ready • Left/Right Click bound to BlendWeb</span>
-    <span id="status-right">Objects: 1</span>
-  </footer>
 
   <script type="module">
     import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js";
 
-    const PREFS_KEY = "blendweb_prefs_v12";
-    const SCENE_KEY = "blendweb_scene_v12";
+    const PREFS_KEY = "blendweb_prefs";
+    const defaults = { selectButton: "left", orbitSens: 1, zoomSens: 1, showGrid: true };
+    let prefs = { ...defaults, ...JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") };
+    let mode = "move";
 
-    const defaultPrefs = {
-      selectButton: "left",
-      orbitSensitivity: 1.0,
-      zoomSensitivity: 1.0,
-      snapEnabled: false,
-      snapStep: 0.5,
-      showGrid: true,
-      showHud: true,
-      autoSave: true,
-      wireframe: false,
-      showLeftShelf: true,
-      showRightInspector: true
-    };
-
-    let prefs = { ...defaultPrefs, ...JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") };
-    let transformMode = "select";
-
-    const wrap = document.getElementById("viewport-wrap");
+    const container = document.querySelector(".main");
     const canvas = document.getElementById("viewport");
-    const ctxMenu = document.getElementById("context-menu");
+    const menu = document.getElementById("context-menu");
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#23252b");
+    scene.background = new THREE.Color("#22252b");
 
-    const camera = new THREE.PerspectiveCamera(50, wrap.clientWidth / wrap.clientHeight, 0.1, 200);
-    const orbitTarget = new THREE.Vector3(0, 0.8, 0);
-    let spherical = new THREE.Spherical(7.5, Math.PI / 3, Math.PI / 4);
-
-    function syncCameraFromSpherical() {
-      const offset = new THREE.Vector3().setFromSpherical(spherical);
-      camera.position.copy(orbitTarget).add(offset);
-      camera.lookAt(orbitTarget);
-    }
-    syncCameraFromSpherical();
+    const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 200);
+    const target = new THREE.Vector3(0, 0.75, 0);
+    let sph = new THREE.Spherical(7, Math.PI / 3, Math.PI / 4);
+    const updateCam = () => {
+      camera.position.copy(target).add(new THREE.Vector3().setFromSpherical(sph));
+      camera.lookAt(target);
+    };
+    updateCam();
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    const ambient = new THREE.AmbientLight(0xffffff, 0.65);
-    scene.add(ambient);
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.3);
-    dirLight.position.set(6, 10, 7);
-    scene.add(dirLight);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const dir = new THREE.DirectionalLight(0xffffff, 1.2);
+    dir.position.set(5, 9, 6);
+    scene.add(dir);
 
     const grid = new THREE.GridHelper(20, 20, 0x555b68, 0x343842);
     scene.add(grid);
 
-    const selectableObjects = [];
-    let activeObj = null;
+    const meshes = [];
+    let active = null;
 
-    function createMesh(type, name = null, colorHex = "#ea762c") {
-      let geo;
-      if (type === "sphere") geo = new THREE.SphereGeometry(0.9, 28, 20);
-      else if (type === "cone") geo = new THREE.ConeGeometry(0.9, 1.8, 28);
-      else if (type === "torus") geo = new THREE.TorusGeometry(0.75, 0.28, 18, 36);
-      else geo = new THREE.BoxGeometry(1.5, 1.5, 1.5);
-
-      const mat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(colorHex),
-        roughness: 0.45,
-        metalness: 0.1,
-        wireframe: prefs.wireframe
-      });
-
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(0, 0.8, 0);
-      mesh.userData = {
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-        type,
-        name: name || `${type[0].toUpperCase() + type.slice(1)}_${selectableObjects.length + 1}`,
-        color: colorHex
-      };
-      scene.add(mesh);
-      selectableObjects.push(mesh);
-      setActiveObject(mesh);
-      updateStatus();
-      persistScene();
-      return mesh;
+    function addShape(kind) {
+      const geo = kind === "sphere"
+        ? new THREE.SphereGeometry(0.85, 24, 18)
+        : new THREE.BoxGeometry(1.5, 1.5, 1.5);
+      const mat = new THREE.MeshStandardMaterial({ color: "#ea762c", roughness: 0.45 });
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(0, 0.75, 0);
+      m.userData = { kind, name: `${kind}_${meshes.length + 1}` };
+      scene.add(m);
+      meshes.push(m);
+      active = m;
     }
+    addShape("cube");
 
-    function setActiveObject(obj) {
-      activeObj = obj;
-      refreshInspector();
-    }
-
-    function refreshInspector() {
-      if (!activeObj) return;
-      document.getElementById("obj-name").value = activeObj.userData.name;
-      document.getElementById("obj-color").value = activeObj.userData.color;
-      document.getElementById("loc-x").value = activeObj.position.x.toFixed(2);
-      document.getElementById("loc-y").value = activeObj.position.y.toFixed(2);
-      document.getElementById("loc-z").value = activeObj.position.z.toFixed(2);
-      document.getElementById("rot-x").value = THREE.MathUtils.radToDeg(activeObj.rotation.x).toFixed(1);
-      document.getElementById("rot-y").value = THREE.MathUtils.radToDeg(activeObj.rotation.y).toFixed(1);
-      document.getElementById("rot-z").value = THREE.MathUtils.radToDeg(activeObj.rotation.z).toFixed(1);
-      document.getElementById("scl-x").value = activeObj.scale.x.toFixed(2);
-      document.getElementById("scl-y").value = activeObj.scale.y.toFixed(2);
-      document.getElementById("scl-z").value = activeObj.scale.z.toFixed(2);
-    }
-
-    function snapVal(v) {
-      if (!prefs.snapEnabled) return v;
-      const step = Number(prefs.snapStep) || 0.5;
-      return Math.round(v / step) * step;
-    }
-
-    // Raycast selection
     const raycaster = new THREE.Raycaster();
-    function pickObjectAt(clientX, clientY) {
+    function pick(clientX, clientY) {
       const rect = canvas.getBoundingClientRect();
-      const pointer = new THREE.Vector2(
+      const ptr = new THREE.Vector2(
         ((clientX - rect.left) / rect.width) * 2 - 1,
         -((clientY - rect.top) / rect.height) * 2 + 1
       );
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(selectableObjects, false);
-      if (hits.length > 0) {
-        setActiveObject(hits[0].object);
-        return hits[0].object;
-      }
-      return null;
+      raycaster.setFromCamera(ptr, camera);
+      const hit = raycaster.intersectObjects(meshes, false)[0];
+      if (hit) active = hit.object;
+      return hit ? hit.object : null;
     }
 
-    // Prevent Chrome/browser context menu everywhere inside the app
-    window.addEventListener("contextmenu", (e) => {
-      e.preventDefault();
-    });
-
-    function openContextMenu(x, y) {
-      ctxMenu.style.display = "block";
-      const maxX = window.innerWidth - ctxMenu.offsetWidth - 8;
-      const maxY = window.innerHeight - ctxMenu.offsetHeight - 8;
-      ctxMenu.style.left = `${Math.max(8, Math.min(x, maxX))}px`;
-      ctxMenu.style.top = `${Math.max(8, Math.min(y, maxY))}px`;
-    }
-
-    function hideContextMenu() {
-      ctxMenu.style.display = "none";
-    }
-
+    // Block browser right-click menu and use BlendWeb's own menu
+    window.addEventListener("contextmenu", (e) => e.preventDefault());
     window.addEventListener("click", (e) => {
-      if (!ctxMenu.contains(e.target)) hideContextMenu();
+      if (!menu.contains(e.target)) menu.style.display = "none";
     });
 
-    // Blender-style mouse navigation & interaction
-    let dragState = null;
+    function showMenu(x, y) {
+      menu.style.display = "block";
+      menu.style.left = `${Math.min(x, window.innerWidth - menu.offsetWidth - 8)}px`;
+      menu.style.top = `${Math.min(y, window.innerHeight - menu.offsetHeight - 8)}px`;
+    }
 
+    let drag = null;
     canvas.addEventListener("mousedown", (e) => {
-      hideContextMenu();
-      const isMMB = e.button === 1;
-      const isRMB = e.button === 2;
-      const isLMB = e.button === 0;
+      menu.style.display = "none";
+      const isL = e.button === 0;
+      const isM = e.button === 1;
+      const isR = e.button === 2;
 
-      // Orbit with MMB or Alt+LMB
-      if (isMMB || (isLMB && e.altKey)) {
-        dragState = {
-          kind: e.shiftKey ? "pan" : "orbit",
-          lastX: e.clientX,
-          lastY: e.clientY
-        };
+      if (isM || (isL && e.altKey)) {
+        drag = { type: e.shiftKey ? "pan" : "orbit", x: e.clientX, y: e.clientY };
+        return;
+      }
+      if (isR && e.shiftKey) {
+        drag = { type: "pan", x: e.clientX, y: e.clientY };
         return;
       }
 
-      // Pan with Shift+RMB
-      if (isRMB && e.shiftKey) {
-        dragState = { kind: "pan", lastX: e.clientX, lastY: e.clientY };
-        return;
-      }
-
-      const selectMatchesButton =
-        (prefs.selectButton === "left" && isLMB) ||
-        (prefs.selectButton === "right" && isRMB);
-
-      if (selectMatchesButton) {
-        const picked = pickObjectAt(e.clientX, e.clientY);
-        if (picked && (transformMode === "move" || transformMode === "rotate" || transformMode === "scale")) {
-          dragState = {
-            kind: transformMode,
-            lastX: e.clientX,
-            lastY: e.clientY
-          };
+      const selectedByPref = (prefs.selectButton === "left" && isL) || (prefs.selectButton === "right" && isR);
+      if (selectedByPref) {
+        const picked = pick(e.clientX, e.clientY);
+        if (picked) {
+          drag = { type: mode, x: e.clientX, y: e.clientY };
           return;
         }
       }
 
-      // Right-click opens BlendWeb's own menu when not using RMB-select drag
-      if (isRMB && prefs.selectButton !== "right") {
-        pickObjectAt(e.clientX, e.clientY);
-        openContextMenu(e.clientX, e.clientY);
-      } else if (isRMB && prefs.selectButton === "right") {
-        // In classic RMB-select mode, Shift+A or double/tap context shows menu if desired
-        openContextMenu(e.clientX, e.clientY);
+      if (isR) {
+        if (prefs.selectButton !== "right") pick(e.clientX, e.clientY);
+        showMenu(e.clientX, e.clientY);
       }
     });
 
     window.addEventListener("mousemove", (e) => {
-      if (!dragState) return;
-      const dx = e.clientX - dragState.lastX;
-      const dy = e.clientY - dragState.lastY;
-      dragState.lastX = e.clientX;
-      dragState.lastY = e.clientY;
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      drag.x = e.clientX;
+      drag.y = e.clientY;
 
-      if (dragState.kind === "orbit") {
-        const sens = 0.006 * (Number(prefs.orbitSensitivity) || 1);
-        spherical.theta -= dx * sens;
-        spherical.phi = THREE.MathUtils.clamp(spherical.phi - dy * sens, 0.08, Math.PI - 0.08);
-        syncCameraFromSpherical();
-      } else if (dragState.kind === "pan") {
+      if (drag.type === "orbit") {
+        const s = 0.006 * (Number(prefs.orbitSens) || 1);
+        sph.theta -= dx * s;
+        sph.phi = THREE.MathUtils.clamp(sph.phi - dy * s, 0.08, Math.PI - 0.08);
+        updateCam();
+      } else if (drag.type === "pan") {
         const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
         const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
-        const panSpeed = spherical.radius * 0.0018;
-        orbitTarget.addScaledVector(right, -dx * panSpeed);
-        orbitTarget.addScaledVector(up, dy * panSpeed);
-        syncCameraFromSpherical();
-      } else if (activeObj && dragState.kind === "move") {
-        activeObj.position.x = snapVal(activeObj.position.x + dx * 0.015);
-        activeObj.position.y = snapVal(activeObj.position.y - dy * 0.015);
-        refreshInspector();
-      } else if (activeObj && dragState.kind === "rotate") {
-        activeObj.rotation.y += dx * 0.012;
-        activeObj.rotation.x += dy * 0.012;
-        refreshInspector();
-      } else if (activeObj && dragState.kind === "scale") {
-        const factor = 1 + (dx - dy) * 0.008;
-        activeObj.scale.multiplyScalar(Math.max(0.1, factor));
-        refreshInspector();
+        const speed = sph.radius * 0.0018;
+        target.addScaledVector(right, -dx * speed);
+        target.addScaledVector(up, dy * speed);
+        updateCam();
+      } else if (active && drag.type === "move") {
+        active.position.x += dx * 0.015;
+        active.position.y -= dy * 0.015;
+      } else if (active && drag.type === "rotate") {
+        active.rotation.y += dx * 0.012;
+        active.rotation.x += dy * 0.012;
+      } else if (active && drag.type === "scale") {
+        active.scale.multiplyScalar(Math.max(0.1, 1 + (dx - dy) * 0.008));
       }
     });
 
-    window.addEventListener("mouseup", () => {
-      if (dragState) {
-        dragState = null;
-        persistScene();
-      }
-    });
-
+    window.addEventListener("mouseup", () => { drag = null; });
     canvas.addEventListener("wheel", (e) => {
       e.preventDefault();
-      const zoomFactor = 1 + (e.deltaY > 0 ? 0.1 : -0.1) * (Number(prefs.zoomSensitivity) || 1);
-      spherical.radius = THREE.MathUtils.clamp(spherical.radius * zoomFactor, 1.5, 60);
-      syncCameraFromSpherical();
+      sph.radius = THREE.MathUtils.clamp(sph.radius * (1 + (e.deltaY > 0 ? 0.1 : -0.1) * (Number(prefs.zoomSens) || 1)), 1.5, 60);
+      updateCam();
     }, { passive: false });
 
-    function setTransformMode(mode) {
-      transformMode = mode;
-      document.querySelectorAll(".tool-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.mode === mode);
-      });
-      document.getElementById("status-left").textContent = `Mode: ${mode.toUpperCase()}`;
+    function setMode(m) {
+      mode = m;
+      document.getElementById("mode-move").classList.toggle("active", m === "move");
+      document.getElementById("mode-rotate").classList.toggle("active", m === "rotate");
+      document.getElementById("mode-scale").classList.toggle("active", m === "scale");
     }
 
-    function duplicateActive() {
-      if (!activeObj) return;
-      const copy = createMesh(
-        activeObj.userData.type,
-        `${activeObj.userData.name}_copy`,
-        activeObj.userData.color
-      );
-      copy.position.copy(activeObj.position).add(new THREE.Vector3(1.2, 0, 0));
-      copy.rotation.copy(activeObj.rotation);
-      copy.scale.copy(activeObj.scale);
-      setActiveObject(copy);
-    }
+    document.getElementById("add-cube").onclick = () => addShape("cube");
+    document.getElementById("add-sphere").onclick = () => addShape("sphere");
+    document.getElementById("mode-move").onclick = () => setMode("move");
+    document.getElementById("mode-rotate").onclick = () => setMode("rotate");
+    document.getElementById("mode-scale").onclick = () => setMode("scale");
 
-    function deleteActive() {
-      if (!activeObj || selectableObjects.length <= 1) return;
-      const idx = selectableObjects.indexOf(activeObj);
-      scene.remove(activeObj);
-      selectableObjects.splice(idx, 1);
-      setActiveObject(selectableObjects[Math.max(0, idx - 1)] || null);
-      updateStatus();
-      persistScene();
-    }
-
-    function resetView() {
-      orbitTarget.set(0, 0.8, 0);
-      spherical = new THREE.Spherical(7.5, Math.PI / 3, Math.PI / 4);
-      syncCameraFromSpherical();
-    }
-
-    // Context menu clicks
-    ctxMenu.querySelectorAll(".ctx-item").forEach((item) => {
-      item.addEventListener("click", () => {
-        const action = item.dataset.action;
-        if (action === "move" || action === "rotate" || action === "scale") setTransformMode(action);
-        else if (action === "dup") duplicateActive();
-        else if (action === "del") deleteActive();
-        else if (action === "add-cube") createMesh("cube");
-        else if (action === "reset-view") resetView();
-        hideContextMenu();
-      });
-    });
-
-    // Keyboard shortcuts
-    window.addEventListener("keydown", (e) => {
-      if (["INPUT", "SELECT"].includes(document.activeElement.tagName)) return;
-      const k = e.key.toLowerCase();
-      if (k === "q") setTransformMode("select");
-      else if (k === "g") setTransformMode("move");
-      else if (k === "r") setTransformMode("rotate");
-      else if (k === "s" && !e.ctrlKey && !e.metaKey) setTransformMode("scale");
-      else if (k === "d" && e.shiftKey) { e.preventDefault(); duplicateActive(); }
-      else if (k === "x" || k === "delete") deleteActive();
-      else if (k === "n") {
-        prefs.showRightInspector = !prefs.showRightInspector;
-        applyPrefs();
-      } else if (k === "t") {
-        prefs.showLeftShelf = !prefs.showLeftShelf;
-        applyPrefs();
-      } else if (e.key === "Home") resetView();
-    });
-
-    // Toolbar & Inspector bindings
-    document.getElementById("btn-add-cube").onclick = () => createMesh("cube");
-    document.getElementById("btn-add-sphere").onclick = () => createMesh("sphere");
-    document.getElementById("btn-add-cone").onclick = () => createMesh("cone");
-    document.getElementById("btn-add-torus").onclick = () => createMesh("torus");
-    document.getElementById("btn-dup").onclick = duplicateActive;
-    document.getElementById("btn-del").onclick = deleteActive;
-    document.getElementById("btn-reset-view").onclick = resetView;
-
-    document.querySelectorAll(".tool-btn").forEach((btn) => {
-      btn.onclick = () => setTransformMode(btn.dataset.mode);
-    });
-
-    document.getElementById("btn-shading").onclick = (e) => {
-      prefs.wireframe = !prefs.wireframe;
-      e.target.textContent = prefs.wireframe ? "Wireframe" : "Solid";
-      selectableObjects.forEach((m) => { m.material.wireframe = prefs.wireframe; });
-      savePrefsToStorage();
-    };
-
-    document.getElementById("btn-snap").onclick = (e) => {
-      prefs.snapEnabled = !prefs.snapEnabled;
-      e.target.textContent = prefs.snapEnabled ? "Snap: On" : "Snap: Off";
-      e.target.classList.toggle("active", prefs.snapEnabled);
-      savePrefsToStorage();
-    };
-
-    // Inspector edits
-    document.getElementById("obj-name").addEventListener("input", (e) => {
-      if (activeObj) { activeObj.userData.name = e.target.value; persistScene(); }
-    });
-    document.getElementById("obj-color").addEventListener("input", (e) => {
-      if (activeObj) {
-        activeObj.userData.color = e.target.value;
-        activeObj.material.color.set(e.target.value);
-        persistScene();
-      }
-    });
-    ["loc-x", "loc-y", "loc-z"].forEach((id, i) => {
-      document.getElementById(id).addEventListener("change", (e) => {
-        if (!activeObj) return;
-        const axis = ["x", "y", "z"][i];
-        activeObj.position[axis] = Number(e.target.value) || 0;
-        persistScene();
-      });
-    });
-    ["rot-x", "rot-y", "rot-z"].forEach((id, i) => {
-      document.getElementById(id).addEventListener("change", (e) => {
-        if (!activeObj) return;
-        const axis = ["x", "y", "z"][i];
-        activeObj.rotation[axis] = THREE.MathUtils.degToRad(Number(e.target.value) || 0);
-        persistScene();
-      });
-    });
-    ["scl-x", "scl-y", "scl-z"].forEach((id, i) => {
-      document.getElementById(id).addEventListener("change", (e) => {
-        if (!activeObj) return;
-        const axis = ["x", "y", "z"][i];
-        activeObj.scale[axis] = Math.max(0.05, Number(e.target.value) || 1);
-        persistScene();
-      });
-    });
-
-    // File Export / Save As (.blend, .blendweb, .obj, .stl, .json)
-    function serializeSceneData() {
-      return {
-        format: "BlendWebScene",
-        version: "1.2",
-        savedAt: new Date().toISOString(),
-        camera: { target: orbitTarget.toArray(), spherical: [spherical.radius, spherical.phi, spherical.theta] },
-        objects: selectableObjects.map((m) => ({
-          id: m.userData.id,
-          name: m.userData.name,
-          type: m.userData.type,
-          color: m.userData.color,
-          position: m.position.toArray(),
-          rotation: m.rotation.toArray(),
-          scale: m.scale.toArray()
-        }))
+    menu.querySelectorAll(".ctx-item").forEach((el) => {
+      el.onclick = () => {
+        const act = el.dataset.act;
+        if (act === "move" || act === "rotate" || act === "scale") setMode(act);
+        else if (act === "cube") addShape("cube");
+        else if (act === "reset") { target.set(0, 0.75, 0); sph = new THREE.Spherical(7, Math.PI / 3, Math.PI / 4); updateCam(); }
+        menu.style.display = "none";
       };
-    }
+    });
 
-    function exportAsOBJ() {
-      let out = "# BlendWeb OBJ Export\n";
-      let vOffset = 1;
-      for (const mesh of selectableObjects) {
-        out += `o ${mesh.userData.name}\n`;
-        const pos = mesh.geometry.attributes.position;
-        const v = new THREE.Vector3();
-        for (let i = 0; i < pos.count; i++) {
-          v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
-          out += `v ${v.x.toFixed(5)} ${v.y.toFixed(5)} ${v.z.toFixed(5)}\n`;
-        }
-        const idx = mesh.geometry.index;
-        if (idx) {
-          for (let i = 0; i < idx.count; i += 3) {
-            out += `f ${idx.getX(i) + vOffset} ${idx.getX(i + 1) + vOffset} ${idx.getX(i + 2) + vOffset}\n`;
-          }
-          vOffset += pos.count;
-        } else {
-          for (let i = 0; i < pos.count; i += 3) {
-            out += `f ${i + vOffset} ${i + 1 + vOffset} ${i + 2 + vOffset}\n`;
-          }
-          vOffset += pos.count;
-        }
+    async function saveData(content, filename) {
+      if (window.pywebview?.api?.save_file) {
+        await window.pywebview.api.save_file(content, filename);
+        return;
       }
-      return out;
-    }
-
-    function exportAsSTL() {
-      let out = "solid BlendWeb_Scene\n";
-      const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
-      const cb = new THREE.Vector3(), ab = new THREE.Vector3();
-
-      for (const mesh of selectableObjects) {
-        mesh.updateMatrixWorld();
-        const pos = mesh.geometry.attributes.position;
-        const idx = mesh.geometry.index;
-        const triCount = idx ? idx.count / 3 : pos.count / 3;
-
-        for (let t = 0; t < triCount; t++) {
-          const i0 = idx ? idx.getX(t * 3) : t * 3;
-          const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
-          const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
-
-          a.fromBufferAttribute(pos, i0).applyMatrix4(mesh.matrixWorld);
-          b.fromBufferAttribute(pos, i1).applyMatrix4(mesh.matrixWorld);
-          c.fromBufferAttribute(pos, i2).applyMatrix4(mesh.matrixWorld);
-
-          cb.subVectors(c, b);
-          ab.subVectors(a, b);
-          cb.cross(ab).normalize();
-
-          out += `  facet normal ${cb.x.toFixed(5)} ${cb.y.toFixed(5)} ${cb.z.toFixed(5)}\n`;
-          out += `    outer loop\n`;
-          out += `      vertex ${a.x.toFixed(5)} ${a.y.toFixed(5)} ${a.z.toFixed(5)}\n`;
-          out += `      vertex ${b.x.toFixed(5)} ${b.y.toFixed(5)} ${b.z.toFixed(5)}\n`;
-          out += `      vertex ${c.x.toFixed(5)} ${c.y.toFixed(5)} ${c.z.toFixed(5)}\n`;
-          out += `    endloop\n  endfacet\n`;
-        }
-      }
-      out += "endsolid BlendWeb_Scene\n";
-      return out;
-    }
-
-    async function saveFileContent(content, filename) {
-      if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.save_file === "function") {
-        const res = await window.pywebview.api.save_file(content, filename);
-        if (res && res.ok) {
-          document.getElementById("status-left").textContent = `Saved: ${res.path}`;
-          return;
-        }
-        if (res && res.cancelled) {
-          document.getElementById("status-left").textContent = "Save cancelled";
-          return;
-        }
-      }
-      // Browser fallback
       const blob = new Blob([content], { type: "application/octet-stream" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -800,128 +343,63 @@
       a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
-      document.getElementById("status-left").textContent = `Downloaded ${filename}`;
     }
 
     document.getElementById("btn-save-as").onclick = async () => {
-      const fmt = document.getElementById("save-format").value;
-      if (fmt === "obj") await saveFileContent(exportAsOBJ(), "scene.obj");
-      else if (fmt === "stl") await saveFileContent(exportAsSTL(), "scene.stl");
-      else if (fmt === "json") await saveFileContent(JSON.stringify(serializeSceneData(), null, 2), "scene.json");
-      else if (fmt === "blendweb") await saveFileContent(JSON.stringify(serializeSceneData(), null, 2), "scene.blendweb");
-      else await saveFileContent(JSON.stringify(serializeSceneData(), null, 2), "scene.blend");
+      const ext = document.getElementById("save-ext").value;
+      const payload = JSON.stringify({
+        app: "BlendWeb",
+        objects: meshes.map((m) => ({
+          name: m.userData.name,
+          kind: m.userData.kind,
+          position: m.position.toArray(),
+          rotation: m.rotation.toArray(),
+          scale: m.scale.toArray()
+        }))
+      }, null, 2);
+      await saveData(payload, `scene.${ext}`);
     };
 
-    // Preferences modal
     const modal = document.getElementById("prefs-modal");
     document.getElementById("btn-prefs").onclick = () => {
-      document.getElementById("pref-select-btn").value = prefs.selectButton;
-      document.getElementById("pref-orbit-sens").value = prefs.orbitSensitivity;
-      document.getElementById("pref-zoom-sens").value = prefs.zoomSensitivity;
-      document.getElementById("pref-snap-step").value = prefs.snapStep;
-      document.getElementById("pref-show-grid").checked = prefs.showGrid;
-      document.getElementById("pref-show-hud").checked = prefs.showHud;
-      document.getElementById("pref-autosave").checked = prefs.autoSave;
+      document.getElementById("pref-select").value = prefs.selectButton;
+      document.getElementById("pref-orbit").value = prefs.orbitSens;
+      document.getElementById("pref-zoom").value = prefs.zoomSens;
+      document.getElementById("pref-grid").checked = prefs.showGrid;
       modal.classList.add("open");
     };
-    document.getElementById("btn-close-prefs").onclick = () => modal.classList.remove("open");
-
-    document.getElementById("btn-save-prefs").onclick = () => {
-      prefs.selectButton = document.getElementById("pref-select-btn").value;
-      prefs.orbitSensitivity = Number(document.getElementById("pref-orbit-sens").value) || 1;
-      prefs.zoomSensitivity = Number(document.getElementById("pref-zoom-sens").value) || 1;
-      prefs.snapStep = Number(document.getElementById("pref-snap-step").value) || 0.5;
-      prefs.showGrid = document.getElementById("pref-show-grid").checked;
-      prefs.showHud = document.getElementById("pref-show-hud").checked;
-      prefs.autoSave = document.getElementById("pref-autosave").checked;
-      applyPrefs();
+    document.getElementById("btn-cancel-prefs").onclick = () => modal.classList.remove("open");
+    document.getElementById("btn-apply-prefs").onclick = () => {
+      prefs.selectButton = document.getElementById("pref-select").value;
+      prefs.orbitSens = Number(document.getElementById("pref-orbit").value) || 1;
+      prefs.zoomSens = Number(document.getElementById("pref-zoom").value) || 1;
+      prefs.showGrid = document.getElementById("pref-grid").checked;
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      grid.visible = prefs.showGrid;
       modal.classList.remove("open");
     };
-
-    document.getElementById("btn-export-prefs").onclick = () => {
-      saveFileContent(JSON.stringify(prefs, null, 2), "blendweb_prefs.json");
-    };
-
-    document.getElementById("btn-import-prefs").onclick = () => {
-      document.getElementById("prefs-file-input").click();
-    };
-    document.getElementById("prefs-file-input").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const parsed = JSON.parse(await file.text());
-      prefs = { ...defaultPrefs, ...parsed };
-      applyPrefs();
+    document.getElementById("btn-export-prefs").onclick = () => saveData(JSON.stringify(prefs, null, 2), "blendweb_prefs.json");
+    document.getElementById("btn-import-prefs").onclick = () => document.getElementById("prefs-input").click();
+    document.getElementById("prefs-input").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      prefs = { ...defaults, ...JSON.parse(await f.text()) };
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      grid.visible = prefs.showGrid;
       modal.classList.remove("open");
     });
 
-    function savePrefsToStorage() {
-      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-    }
+    grid.visible = prefs.showGrid;
+    window.addEventListener("resize", () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
 
-    function applyPrefs() {
-      grid.visible = prefs.showGrid;
-      document.getElementById("hud").style.display = prefs.showHud ? "block" : "none";
-      document.getElementById("btn-snap").textContent = prefs.snapEnabled ? "Snap: On" : "Snap: Off";
-      document.getElementById("btn-snap").classList.toggle("active", prefs.snapEnabled);
-      document.getElementById("btn-shading").textContent = prefs.wireframe ? "Wireframe" : "Solid";
-      document.getElementById("workspace").classList.toggle("hide-left", !prefs.showLeftShelf);
-      document.getElementById("workspace").classList.toggle("hide-right", !prefs.showRightInspector);
-      savePrefsToStorage();
-      resizeRenderer();
-    }
-
-    function persistScene() {
-      if (!prefs.autoSave) return;
-      localStorage.setItem(SCENE_KEY, JSON.stringify(serializeSceneData()));
-    }
-
-    function loadSavedScene() {
-      const raw = localStorage.getItem(SCENE_KEY);
-      if (!raw) {
-        createMesh("cube", "Cube", "#ea762c");
-        return;
-      }
-      try {
-        const data = JSON.parse(raw);
-        if (!Array.isArray(data.objects) || data.objects.length === 0) {
-          createMesh("cube", "Cube", "#ea762c");
-          return;
-        }
-        for (const item of data.objects) {
-          const m = createMesh(item.type || "cube", item.name, item.color || "#ea762c");
-          if (Array.isArray(item.position)) m.position.fromArray(item.position);
-          if (Array.isArray(item.rotation)) m.rotation.fromArray(item.rotation);
-          if (Array.isArray(item.scale)) m.scale.fromArray(item.scale);
-        }
-        setActiveObject(selectableObjects[selectableObjects.length - 1]);
-      } catch {
-        createMesh("cube", "Cube", "#ea762c");
-      }
-    }
-
-    function updateStatus() {
-      document.getElementById("status-right").textContent = `Objects: ${selectableObjects.length}`;
-    }
-
-    function resizeRenderer() {
-      const w = wrap.clientWidth;
-      const h = wrap.clientHeight;
-      if (w > 0 && h > 0) {
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-      }
-    }
-    window.addEventListener("resize", resizeRenderer);
-
-    applyPrefs();
-    loadSavedScene();
-
-    function animate() {
-      requestAnimationFrame(animate);
+    (function loop() {
+      requestAnimationFrame(loop);
       renderer.render(scene, camera);
-    }
-    animate();
+    })();
   </script>
 </body>
 </html>
